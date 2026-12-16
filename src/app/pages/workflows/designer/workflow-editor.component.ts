@@ -1,4 +1,6 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Observable, catchError, defer, finalize, map, of, switchMap, take, tap } from 'rxjs';
+import { UnsavedChangesDialogComponent, UnsavedChangesResult } from '../../../dialogs/unsaved-changes-dialog/unsaved-changes-dialog.component';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -417,31 +419,57 @@ export class WorkflowEditorComponent implements OnInit {
     return this.canEdit && !this.saving && this.name.trim().length > 0 && this.problems.length === 0;
   }
 
+  /** Route guard: the user's requested destination owns navigation after a successful save. */
+  canDeactivate(): boolean | Observable<boolean> {
+    if (!this.canEdit || !this.dirty) return true;
+    return this.dialog.open<UnsavedChangesDialogComponent, undefined, UnsavedChangesResult>(
+      UnsavedChangesDialogComponent, { width: '460px', maxWidth: '96vw' }
+    ).afterClosed().pipe(
+      take(1),
+      switchMap(result => result === 'discard' ? of(true) : result === 'save' ? this.persist() : of(false))
+    );
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.canEdit && this.dirty) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+
   save(): void {
-    if (!this.canSave) return;
-    this.saving = true;
-    const req = {
-      name: this.name.trim(), description: this.description.trim() || null, active: this.active, spec: this.spec,
-      triggerFolderIds: this.triggerFolders.map(f => f.id)
-    };
-    const call = this.id ? this.workflows.updateDefinition(this.id, req) : this.workflows.createDefinition(req);
-    call.subscribe({
-      next: def => {
-        this.saving = false;
-        this.dirty = false;
-        this.id = def.id;
-        this.states.forEach(s => s.keyLocked = true);
-        this.snackBar.open(this.translate.instant('workflow.editor.saved', { name: def.name }), this.translate.instant('common.close'), { duration: 4000 });
-        this.router.navigate(['/workflows'], { queryParams: { tab: 'designer' } });
-      },
-      error: err => {
-        this.saving = false;
-        const body = (err as { error?: { problems?: WorkflowProblem[] } })?.error;
-        if (body?.problems?.length) {
-          this.serverProblems = body.problems;
-        }
-        this.toastError(err, 'workflow.editor.saveError');
-      }
+    this.persist().subscribe(saved => {
+      if (saved) this.back();
+    });
+  }
+
+  private persist(): Observable<boolean> {
+    return defer(() => {
+      if (!this.canSave) return of(false);
+      this.saving = true;
+      const req = {
+        name: this.name.trim(), description: this.description.trim() || null, active: this.active, spec: this.spec,
+        triggerFolderIds: this.triggerFolders.map(f => f.id)
+      };
+      const call = this.id ? this.workflows.updateDefinition(this.id, req) : this.workflows.createDefinition(req);
+      return call.pipe(
+        take(1),
+        tap(def => {
+          this.dirty = false;
+          this.id = def.id;
+          this.states.forEach(s => s.keyLocked = true);
+          this.snackBar.open(this.translate.instant('workflow.editor.saved', { name: def.name }), this.translate.instant('common.close'), { duration: 4000 });
+        }),
+        map(() => true),
+        catchError(err => {
+          const body = (err as { error?: { problems?: WorkflowProblem[] } })?.error;
+          if (body?.problems?.length) this.serverProblems = body.problems;
+          this.toastError(err, 'workflow.editor.saveError');
+          return of(false);
+        }),
+        finalize(() => this.saving = false)
+      );
     });
   }
 
