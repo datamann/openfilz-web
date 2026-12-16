@@ -16,6 +16,7 @@ import { parsePageRanges } from '../../utils/pdf-page-ranges';
 import { FolderTreeDialogComponent } from '../folder-tree-dialog/folder-tree-dialog.component';
 import { formatFileSize } from '../../utils/file-size.util';
 import { UserPreferencesService } from '../../services/user-preferences.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface PdfMergeDialogData {
   items: { id: string; name: string; size?: number }[];
@@ -45,6 +46,7 @@ interface MergeRow {
     MatInputModule, MatProgressSpinnerModule, DragDropModule, TranslatePipe
   ],
   templateUrl: './pdf-merge-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pdf-merge-dialog.component.css']
 })
 export class PdfMergeDialogComponent implements OnInit {

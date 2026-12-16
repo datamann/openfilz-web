@@ -6,6 +6,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SmartFilingService } from '../../services/smart-filing.service';
 import { InboxUploadService } from '../../services/inbox-upload.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * The Inbox actions of the file explorer toolbar, for a user who has an Inbox folder:
@@ -38,6 +39,7 @@ import { InboxUploadService } from '../../services/inbox-upload.service';
       }
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display: contents; }
     .inbox-action {

@@ -13,6 +13,7 @@ import { AiChatPanelView } from '../../models/ai-chat.models';
 import { AiUserSettings } from '../../models/ai-settings.models';
 import { AiConversationListComponent } from './ai-conversation-list.component';
 import { AiChatViewComponent } from './ai-chat-view.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-ai-chat-panel',
@@ -27,6 +28,7 @@ import { AiChatViewComponent } from './ai-chat-view.component';
   ],
   templateUrl: './ai-chat-panel.component.html',
   styleUrls: ['./ai-chat-panel.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   animations: [
     trigger('slideUp', [
       transition(':enter', [

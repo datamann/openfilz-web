@@ -15,6 +15,7 @@ import { WorkflowDiagramComponent } from '../../../components/workflow-diagram/w
 import { ConfirmDialogComponent } from '../../../dialogs/confirm-dialog/confirm-dialog.component';
 import { WorkflowTemplateId } from '../../../utils/workflow-spec';
 import { WorkflowTemplatePickerComponent } from '../../../components/workflow-template-picker/workflow-template-picker.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "Designer": one card per definition — name and description with an "Active" switch, its diagram,
@@ -28,6 +29,7 @@ import { WorkflowTemplatePickerComponent } from '../../../components/workflow-te
   imports: [LocalDatePipe, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTooltipModule, TranslatePipe, WorkflowDiagramComponent,
     WorkflowTemplatePickerComponent],
   templateUrl: './workflow-designer.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workflow-designer.component.css']
 })
 export class WorkflowDesignerComponent implements OnInit {

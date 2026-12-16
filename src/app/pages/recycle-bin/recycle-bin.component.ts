@@ -17,6 +17,7 @@ import { BreadcrumbService } from '../../services/breadcrumb.service';
 import { AppConfig } from '../../config/app.config';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../dialogs/confirm-dialog/confirm-dialog.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-recycle-bin',
@@ -34,6 +35,7 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../dialogs/confirm
     TranslatePipe
 ],
   templateUrl: './recycle-bin.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./recycle-bin.component.css']
 })
 export class RecycleBinComponent implements OnInit {

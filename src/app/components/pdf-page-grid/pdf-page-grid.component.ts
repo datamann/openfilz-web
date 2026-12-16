@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * One tile of the grid: a page of a loaded PDF plus the edits applied to it so far.
@@ -42,6 +43,7 @@ export interface PdfGridPage {
   standalone: true,
   imports: [DragDropModule, MatIconModule, MatButtonModule, MatTooltipModule, TranslatePipe],
   templateUrl: './pdf-page-grid.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pdf-page-grid.component.css']
 })
 export class PdfPageGridComponent implements AfterViewInit, OnChanges, OnDestroy {

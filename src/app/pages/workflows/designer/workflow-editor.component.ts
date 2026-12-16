@@ -27,6 +27,7 @@ import {
   MAX_REVIEW_QUORUM, WorkflowTemplateId, defaultApproveTransition, problemMessage, problemsByState, templateSpec, uniqueKey, validateSpec
 } from '../../../utils/workflow-spec';
 import { REVIEW_RULE_ICONS } from '../../../components/workflow-review-progress/workflow-review-progress.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** Editable copy of a state: e-mails and metadata are edited as text and turned back into the spec on save. */
 interface EditableAction {
@@ -69,6 +70,7 @@ interface EditableState {
   imports: [FormsModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule, MatIconModule, MatInputModule, MatMenuModule,
     MatProgressSpinnerModule, MatSelectModule, MatSlideToggleModule, MatTooltipModule, TranslatePipe, WorkflowDiagramComponent],
   templateUrl: './workflow-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workflow-editor.component.css']
 })
 export class WorkflowEditorComponent implements OnInit {

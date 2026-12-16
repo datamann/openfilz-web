@@ -14,6 +14,7 @@ import {
   AiProviderChoice,
   AiUserSettings
 } from '../../models/ai-settings.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "AI Assistant" section of the personal settings page (BYOK): pick the chat LLM
@@ -26,6 +27,7 @@ import {
   standalone: true,
   imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, TranslatePipe],
   templateUrl: './ai-settings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./ai-settings.component.css']
 })
 export class AiSettingsComponent implements OnInit {

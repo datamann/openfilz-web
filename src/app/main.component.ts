@@ -21,12 +21,14 @@ import { BreadcrumbService } from "./services/breadcrumb.service";
 import { SearchService } from "./services/search.service";
 import { ThemeService } from './services/theme.service';
 import { SettingsService } from './services/settings.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-main',
   standalone: true,
   templateUrl: './main.component.html',
   styleUrls: ['./main.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     MatSnackBarModule,

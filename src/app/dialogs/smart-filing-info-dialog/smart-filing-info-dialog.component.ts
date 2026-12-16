@@ -3,6 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface SmartFilingInfoDialogData {
   /** The deployment offers the Inbox folder to this user: the scope rule mentions it. */
@@ -21,6 +22,7 @@ export interface SmartFilingInfoDialogData {
   standalone: true,
   imports: [MatDialogModule, MatButtonModule, MatIconModule, TranslatePipe],
   templateUrl: './smart-filing-info-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./smart-filing-info-dialog.component.css']
 })
 export class SmartFilingInfoDialogComponent {

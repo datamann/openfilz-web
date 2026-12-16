@@ -14,6 +14,7 @@ import { DocumentVersionsService } from '../../../services/document-versions.ser
 import { RoleService } from '../../../services/role.service';
 import { isPreviewableVersion } from '../../../utils/viewer-mode.util';
 import { appLocale } from '../../../i18n/app-locale';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * View / Download / Restore actions for one version-creating audit entry
@@ -26,6 +27,7 @@ import { appLocale } from '../../../i18n/app-locale';
   standalone: true,
   templateUrl: './audit-version-actions.component.html',
   styleUrls: ['./audit-version-actions.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatButtonModule,
     MatIconModule,

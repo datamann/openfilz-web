@@ -4,6 +4,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface ConfirmReplaceDialogData {
   fileName: string;
@@ -20,6 +21,7 @@ export interface ConfirmReplaceDialogResult {
   standalone: true,
   templateUrl: './confirm-replace-dialog.component.html',
   styleUrls: ['./confirm-replace-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatButtonModule,

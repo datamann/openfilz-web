@@ -36,6 +36,7 @@ import {
 import { PDFJS_WORKER_SRC } from '../../utils/pdfjs-worker';
 import { TemplateNameDialogComponent } from './template-name-dialog.component';
 import { SealNoticeComponent } from '../../components/seal-notice/seal-notice.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface RequestSignatureDialogData {
   documentId: string;
@@ -73,6 +74,7 @@ interface DragState {
   standalone: true,
   templateUrl: './request-signature-dialog.component.html',
   styleUrls: ['./request-signature-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatIconModule,
     MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule,

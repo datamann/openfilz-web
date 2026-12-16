@@ -26,6 +26,7 @@ import { DocumentSearchInfo, DocumentType, ElementInfo, FileItem, SearchFilters,
 import {
   RELEVANCE_SORT, SortOrder, countActiveFilters, findSortOption
 } from '../../models/search-refine';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** Hits fetched per request; more are loaded as the user scrolls. */
 const SEARCH_PAGE_SIZE = 30;
@@ -58,6 +59,7 @@ interface ResultPage {
     TranslateModule
   ],
   templateUrl: './search-results.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./search-results.component.css']
 })
 export class SearchResultsComponent extends FileOperationsComponent implements OnInit, OnDestroy {

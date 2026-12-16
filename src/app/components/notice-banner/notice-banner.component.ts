@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { NoticeBannerService } from './notice-banner.service';
 import { IS_ENTERPRISE } from '../../edition';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Demo-deployment notice bar shown under the header (backend demoMode flag).
@@ -20,6 +21,7 @@ import { IS_ENTERPRISE } from '../../edition';
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule, TranslatePipe],
   templateUrl: './notice-banner.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./notice-banner.component.css']
 })
 export class NoticeBannerComponent {

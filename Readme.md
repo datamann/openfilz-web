@@ -139,7 +139,7 @@ The official open-source web application for [OpenFilz](https://github.com/openf
 
 ### Prerequisites
 
-- Node.js 24.10+
+- Node.js 24.15+ (24.x), 26+, or 22.22.3+ (22.x)
 - npm
 
 ### Commands

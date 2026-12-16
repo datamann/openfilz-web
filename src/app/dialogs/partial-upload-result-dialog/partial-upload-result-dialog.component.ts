@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PartialUploadResult, UploadErrorGroup, UploadResponse } from '../../models/document.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface PartialUploadResultDialogData {
   result: PartialUploadResult;
@@ -16,6 +17,7 @@ export interface PartialUploadResultDialogData {
   standalone: true,
   templateUrl: './partial-upload-result-dialog.component.html',
   styleUrls: ['./partial-upload-result-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     MatDialogModule,

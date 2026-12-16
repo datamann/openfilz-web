@@ -6,6 +6,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { WorkflowDiagramComponent } from '../../components/workflow-diagram/workflow-diagram.component';
 import { WorkflowSpec } from '../../models/workflow.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface WorkflowDiagramDialogData {
   spec: WorkflowSpec | null;
@@ -33,6 +34,7 @@ const STEP = 1.25;
   standalone: true,
   imports: [MatDialogModule, MatButtonModule, MatIconModule, MatTooltipModule, TranslatePipe, WorkflowDiagramComponent],
   templateUrl: './workflow-diagram-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workflow-diagram-dialog.component.css']
 })
 export class WorkflowDiagramDialogComponent {

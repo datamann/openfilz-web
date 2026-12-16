@@ -13,6 +13,7 @@ import { A11yModule } from '@angular/cdk/a11y';
 import { FileItem, UnzipRequest, UnzipResponse } from '../../models/document.models';
 import { DocumentApiService } from '../../services/document-api.service';
 import { FolderTreeDialogComponent } from '../folder-tree-dialog/folder-tree-dialog.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface UnzipDialogData {
   /** The ZIP document to extract. */
@@ -38,6 +39,7 @@ export type UnzipDestination = 'current' | 'new' | 'pick';
   standalone: true,
   templateUrl: './unzip-dialog.component.html',
   styleUrls: ['./unzip-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatFormFieldModule,

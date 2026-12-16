@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** Asks the signer for an (optional) decline reason. Resolves with `{ reason }` or undefined when dismissed. */
 @Component({
@@ -27,6 +28,7 @@ import { TranslatePipe } from '@ngx-translate/core';
       </button>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .ff { width: 100%; min-width: 300px; }
     .lead { margin: 0 0 10px; color: var(--text-secondary); font-size: 13.5px; }

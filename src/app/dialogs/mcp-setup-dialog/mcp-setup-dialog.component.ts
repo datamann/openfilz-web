@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { McpConnection, McpSnippet, buildMcpSnippets } from '../../models/mcp-settings.models';
 import { SwipeNavDirective } from '../../directives/swipe-nav.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "Connect your AI tool" cheat sheet: one tab per MCP host, each holding a short snippet
@@ -21,6 +22,7 @@ import { SwipeNavDirective } from '../../directives/swipe-nav.directive';
   standalone: true,
   templateUrl: './mcp-setup-dialog.component.html',
   styleUrls: ['./mcp-setup-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, TranslatePipe, SwipeNavDirective]
 })
 export class McpSetupDialogComponent {

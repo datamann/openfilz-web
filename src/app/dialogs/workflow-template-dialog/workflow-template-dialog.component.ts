@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { WorkflowTemplateId } from '../../utils/workflow-spec';
 import { WorkflowTemplatePickerComponent } from '../../components/workflow-template-picker/workflow-template-picker.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "New workflow" template picker of the designer: the template cards in a roomy dialog (a
@@ -16,6 +17,7 @@ import { WorkflowTemplatePickerComponent } from '../../components/workflow-templ
   standalone: true,
   imports: [MatButtonModule, MatDialogModule, MatIconModule, TranslatePipe, WorkflowTemplatePickerComponent],
   templateUrl: './workflow-template-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workflow-template-dialog.component.css']
 })
 export class WorkflowTemplateDialogComponent {

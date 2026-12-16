@@ -11,6 +11,7 @@ import { Subscription, timer } from 'rxjs';
 import { switchMap, takeWhile } from 'rxjs/operators';
 import { AiMaintenanceService } from '../../services/ai-maintenance.service';
 import { BackfillKind, BackfillStatus } from '../../models/ai-maintenance.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** What the page knows about one job: its last snapshot, whether it is being started, the last error. */
 interface JobState {
@@ -33,6 +34,7 @@ interface JobState {
   standalone: true,
   imports: [NgTemplateOutlet, FormsModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatSlideToggleModule, TranslatePipe],
   templateUrl: './ai-maintenance.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./ai-maintenance.component.css']
 })
 export class AiMaintenanceComponent implements OnDestroy {

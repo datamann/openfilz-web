@@ -12,12 +12,14 @@ import { InsightFacetsService } from '../../services/insight-facets.service';
 import { InsightFacetCount } from '../../models/smart-filing.models';
 import { MetadataKeySuggestion, MetadataKeySuggestionsService } from '../../services/metadata-key-suggestions.service';
 import { MetadataKeyInputComponent } from '../metadata-key-input/metadata-key-input.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-search-filters',
   standalone: true,
   imports: [FormsModule, MatIconModule, MatButtonModule, MatTooltipModule, TranslatePipe, MetadataKeyInputComponent],
   templateUrl: './search-filters.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./search-filters.component.css']
 })
 export class SearchFiltersComponent implements OnInit {

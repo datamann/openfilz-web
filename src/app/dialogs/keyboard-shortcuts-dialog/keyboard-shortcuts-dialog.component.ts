@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { KeyboardShortcutsService } from '../../services/keyboard-shortcuts.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 interface ShortcutGroup {
   category: string;
@@ -19,6 +20,7 @@ interface ShortcutGroup {
   standalone: true,
   templateUrl: './keyboard-shortcuts-dialog.component.html',
   styleUrls: ['./keyboard-shortcuts-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatButtonModule,

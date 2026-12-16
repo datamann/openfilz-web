@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { SettingsService } from '../../services/settings.service';
 import { RoleService } from '../../services/role.service';
 import { IS_ENTERPRISE } from '../../edition';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * One-line notice shown on the signature screens when envelopes are sealed with the
@@ -51,6 +52,7 @@ import { IS_ENTERPRISE } from '../../edition';
       </div>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .hint.warn.seal-notice {
       display: flex;

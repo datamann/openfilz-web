@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { SigningLinkStatus } from '../../models/signature.models';
 import { SignatureService } from '../../services/signature.service';
 import { appLocale } from '../../i18n/app-locale';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * What the `/sign` page shows for a link that can no longer act but that the server still
@@ -62,6 +63,7 @@ import { appLocale } from '../../i18n/app-locale';
       </section>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     /* Same look as the page's own OTP card and banners (sign.component.css): styles do not cross
        the component boundary, so the few rules this card uses are repeated here. */

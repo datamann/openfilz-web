@@ -2,7 +2,7 @@ name: PR checks
 
 on:
   pull_request:
-    branches: [ "develop", "main" ]
+    branches: [ "develop", "main", "feature/**" ]
     # A PR whose files are all docs starts no run (tools/merge-pr.sh merges a PR with no
     # workflow run on its head). Files under src/ always count.
     paths:

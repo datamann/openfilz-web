@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { A11yModule } from '@angular/cdk/a11y';
 import { DocumentTemplateType } from '../../models/document.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface CreateDocumentDialogData {
   documentType: DocumentTemplateType;
@@ -24,6 +25,7 @@ export interface CreateDocumentDialogResult {
   standalone: true,
   templateUrl: './create-document-dialog.component.html',
   styleUrls: ['./create-document-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatFormFieldModule,

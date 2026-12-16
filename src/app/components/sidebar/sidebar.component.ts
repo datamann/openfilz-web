@@ -12,12 +12,14 @@ import { filter } from 'rxjs/operators';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SettingsService } from '../../services/settings.service';
 import { ThemeService } from '../../services/theme.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatButtonModule,
     MatIconModule,

@@ -23,6 +23,7 @@ import { ImageGalleryService } from '../../services/image-gallery.service';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { UserPreferencesService } from '../../services/user-preferences.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-favorites',
@@ -40,6 +41,7 @@ import { UserPreferencesService } from '../../services/user-preferences.service'
     TranslatePipe
 ],
   templateUrl: './favorites.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./favorites.component.css']
 })
 export class FavoritesComponent extends FileOperationsComponent implements OnInit {

@@ -6,6 +6,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DocumentApiService } from '../../services/document-api.service';
 import { saveAs } from 'file-saver';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface FileTooLargeDialogData {
   fileName: string;
@@ -19,6 +20,7 @@ export interface FileTooLargeDialogData {
   standalone: true,
   templateUrl: './file-too-large-dialog.component.html',
   styleUrls: ['./file-too-large-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatButtonModule,

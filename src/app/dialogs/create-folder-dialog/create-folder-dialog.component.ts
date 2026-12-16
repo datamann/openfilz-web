@@ -8,12 +8,14 @@ import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { A11yModule } from '@angular/cdk/a11y';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-create-folder-dialog',
   standalone: true,
   templateUrl: './create-folder-dialog.component.html',
   styleUrls: ['./create-folder-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatFormFieldModule,

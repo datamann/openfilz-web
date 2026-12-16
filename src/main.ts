@@ -1,7 +1,7 @@
 import { Component, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { HttpHeaders, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpHeaders, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { MainComponent } from './app/main.component';
 import { provideApollo } from "apollo-angular";
 import { HttpLink } from "apollo-angular/http";
@@ -21,6 +21,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { providePaginatorIntl } from './app/i18n/paginator-intl';
 import { registerAppLocales } from './app/i18n/app-locale';
 import { provideMonacoEditor } from 'ngx-monaco-editor-v2';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-root',
@@ -37,6 +38,7 @@ import { provideMonacoEditor } from 'ngx-monaco-editor-v2';
     }
   `,
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MainComponent, RouterOutlet]
 })
 export class App {
@@ -55,7 +57,7 @@ registerAppLocales();
 bootstrapApplication(App, {
   providers: [
     provideZoneChangeDetection(),provideAnimations(),
-    provideHttpClient(
+    provideHttpClient(withXhr(),
       environment.authentication.enabled
         ? withInterceptors([authInterceptor()])
         : withInterceptors([])

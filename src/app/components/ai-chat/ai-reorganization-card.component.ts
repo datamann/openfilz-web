@@ -11,6 +11,7 @@ import {
   ReorganizationPlan,
   ReorganizationPlanItem
 } from '../../models/ai-chat.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** Items of a plan that share a target folder. */
 interface TargetGroup {
@@ -153,6 +154,7 @@ interface TargetGroup {
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .plan-card {
       margin-top: 8px;

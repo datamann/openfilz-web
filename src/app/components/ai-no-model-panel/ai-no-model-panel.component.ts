@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AiNoModelService } from '../../services/ai-no-model.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** Where the panel is shown: in the chat, in the settings page (no button to the settings), or as a dialog. */
 export type AiNoModelPanelVariant = 'chat' | 'settings' | 'dialog';
@@ -26,6 +27,7 @@ export type AiNoModelDialogData = Record<string, never>;
   standalone: true,
   imports: [NgTemplateOutlet, MatDialogModule, MatButtonModule, MatIconModule, TranslatePipe],
   templateUrl: './ai-no-model-panel.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./ai-no-model-panel.component.css']
 })
 export class AiNoModelPanelComponent implements OnInit {

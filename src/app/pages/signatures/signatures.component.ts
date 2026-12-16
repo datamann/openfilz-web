@@ -25,6 +25,7 @@ import { recipientColor } from '../../utils/signature-envelope';
 import { eventDetailsView, showsExpiry } from '../../utils/signature-event-details';
 import { SealNoticeComponent } from '../../components/seal-notice/seal-notice.component';
 import { SwipeTabsDirective } from '../../directives/swipe-tabs.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** An activity event plus its details line, translated when the drawer loads. */
 interface EventRow extends SignatureEventDTO { detailsText: string | null; }
@@ -39,6 +40,7 @@ interface EventRow extends SignatureEventDTO { detailsText: string | null; }
   standalone: true,
   templateUrl: './signatures.component.html',
   styleUrls: ['./signatures.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SwipeTabsDirective, 
     LocalDatePipe, CommonModule, MatTabsModule, MatButtonModule, MatIconModule, MatDialogModule,
     MatProgressSpinnerModule, MatSnackBarModule, MatTooltipModule, MatMenuModule, TranslatePipe,

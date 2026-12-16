@@ -13,6 +13,7 @@ import { WorkflowAccessService } from '../../../services/workflow-access.service
 import { WorkflowInstanceDTO, WorkflowTransition } from '../../../models/workflow.models';
 import { WorkflowReviewProgressComponent } from '../../workflow-review-progress/workflow-review-progress.component';
 import { transitionIcon } from '../../../utils/workflow-spec';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "Workflow" section of the details panel for FILE documents: the running instance (status chip
@@ -29,6 +30,7 @@ import { transitionIcon } from '../../../utils/workflow-spec';
   standalone: true,
   imports: [LocalDatePipe, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule, TranslatePipe, WorkflowReviewProgressComponent],
   templateUrl: './document-workflow.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./document-workflow.component.css']
 })
 export class DocumentWorkflowComponent implements OnChanges {

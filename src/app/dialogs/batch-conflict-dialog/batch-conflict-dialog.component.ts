@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { FileIconService } from '../../services/file-icon.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export type ConflictAction = 'replace' | 'skip';
 
@@ -55,6 +56,7 @@ export interface BatchConflictDialogResult {
   standalone: true,
   templateUrl: './batch-conflict-dialog.component.html',
   styleUrls: ['./batch-conflict-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     LocalDatePipe, CommonModule,
     MatDialogModule,

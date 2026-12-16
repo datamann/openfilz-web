@@ -37,6 +37,7 @@ import { marked } from 'marked';
 // Office document viewers
 import * as mammoth from 'mammoth';
 import * as XLSX from 'xlsx';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface FileViewerDialogData {
   documentId: string;
@@ -74,6 +75,7 @@ const MAX_MONACO_COMFORTABLE_SIZE = 5 * 1024 * 1024; // 5 MB
   standalone: true,
   templateUrl: './file-viewer-dialog.component.html',
   styleUrls: ['./file-viewer-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     DecimalPipe,
     MatDialogModule,

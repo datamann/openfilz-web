@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { TranslatePipe } from '@ngx-translate/core';
 import { A11yModule } from '@angular/cdk/a11y';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface RenameDialogData {
   name: string;
@@ -19,6 +20,7 @@ export interface RenameDialogData {
   standalone: true,
   templateUrl: './rename-dialog.component.html',
   styleUrls: ['./rename-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatFormFieldModule,

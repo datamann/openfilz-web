@@ -14,6 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { DocumentApiService } from '../../services/document-api.service';
 import { DocumentType } from '../../models/document.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface FolderTreeDialogData {
   title: string;
@@ -50,6 +51,7 @@ interface BreadcrumbItem {
   standalone: true,
   templateUrl: './folder-tree-dialog.component.html',
   styleUrls: ['./folder-tree-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatButtonModule,

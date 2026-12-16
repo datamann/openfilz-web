@@ -32,6 +32,7 @@ import {
 } from '../../dialogs/signature-pad-dialog/signature-pad-dialog.component';
 import { DeclineDialogComponent } from './decline-dialog.component';
 import { SignLinkStatusComponent } from './sign-link-status.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** Local value of a field while the signer fills the document. */
 export interface FieldEntry {
@@ -61,6 +62,7 @@ const RENDER_SCALE = 1.4;
   standalone: true,
   templateUrl: './sign.component.html',
   styleUrls: ['./sign.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule, FormsModule, MatButtonModule, MatCheckboxModule, MatDialogModule, MatFormFieldModule,
     MatIconModule, MatInputModule, MatProgressSpinnerModule, MatRadioModule, MatSelectModule,

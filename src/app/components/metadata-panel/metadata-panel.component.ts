@@ -30,6 +30,7 @@ import { DocumentVersionInfo } from '../../models/document-versions.models';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { appLocale } from '../../i18n/app-locale';
 import { FileIconService } from '../../services/file-icon.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** A single metadata key/value shown in the inline editor */
 interface MetadataEntry {
@@ -81,6 +82,7 @@ export interface MetadataPanelTarget {
   standalone: true,
   templateUrl: './metadata-panel.component.html',
   styleUrls: ['./metadata-panel.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     NgClass,
     NgTemplateOutlet,
