@@ -13,6 +13,7 @@ import {
   countActiveFilters, findSortOption
 } from '../../models/search-refine';
 import { InsightFacetsService } from '../../services/insight-facets.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * The bar above the search results: quick filter chips (type, file type, date, owner, document
@@ -26,6 +27,7 @@ import { InsightFacetsService } from '../../services/insight-facets.service';
   standalone: true,
   imports: [FormsModule, MatIconModule, MatButtonModule, MatMenuModule, MatDividerModule, MatTooltipModule, TranslatePipe],
   templateUrl: './search-refine-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./search-refine-bar.component.css']
 })
 export class SearchRefineBarComponent {

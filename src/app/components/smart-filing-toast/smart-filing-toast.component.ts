@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** Data of the "X filed · Y left in place" toast — a snackbar with two actions (Undo + Show). */
 export interface SmartFilingToastData {
@@ -37,6 +38,7 @@ export interface SmartFilingToastData {
       </span>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .smart-filing-toast { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .message { flex: 1 1 auto; }

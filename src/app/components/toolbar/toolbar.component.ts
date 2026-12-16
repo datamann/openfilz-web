@@ -12,12 +12,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { DocumentTemplateType } from '../../models/document.models';
 import { ANY_FILE_TYPE, FILE_TYPE_CATEGORIES, FileTypeCategory, getFileTypeCategory } from '../../models/file-type-filters';
 import { FileActionCategory, FileActionDescriptor, FileActionId, ORGANIZE_WITH_AI_ACTION, REQUEST_SIGNATURE_ACTION, START_WORKFLOW_ACTION, UNZIP_ACTION, SHEET_CATEGORIES, STANDARD_SELECTION_ACTIONS , PDF_TOOLS_SELECTION_ACTIONS, isPdfToolsAction } from '../../models/file-actions';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-toolbar',
   standalone: true,
   templateUrl: './toolbar.component.html',
   styleUrls: ['./toolbar.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatButtonModule,
     MatIconModule,

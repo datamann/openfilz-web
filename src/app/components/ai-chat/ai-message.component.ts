@@ -5,6 +5,7 @@ import { AiMessage } from '../../models/ai-chat.models';
 import { AiMarkdownService } from '../../services/ai-markdown.service';
 import { MatIconModule } from '@angular/material/icon';
 import { AiReorganizationCardComponent } from './ai-reorganization-card.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Regex to match document reference markers: [[doc:id:parentId:type:name]]
@@ -59,6 +60,7 @@ const REORG_PLAN_REGEX = /\[\[reorg-plan:([0-9a-fA-F-]{36})\]\]/g;
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .message {
       display: flex;

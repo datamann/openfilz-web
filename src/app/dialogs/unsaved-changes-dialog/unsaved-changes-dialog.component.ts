@@ -4,6 +4,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** Outcome of the unsaved-metadata confirmation dialog. */
 export type UnsavedChangesResult = 'save' | 'discard';
@@ -18,6 +19,7 @@ export type UnsavedChangesResult = 'save' | 'discard';
   standalone: true,
   templateUrl: './unsaved-changes-dialog.component.html',
   styleUrls: ['./unsaved-changes-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatButtonModule,

@@ -20,6 +20,7 @@ import { OrganizeRequest, OutputMode, PdfInfo, PdfToolResult } from '../../model
 import { PdfGridPage, PdfPageGridComponent } from '../../components/pdf-page-grid/pdf-page-grid.component';
 import { formatPageRanges, parsePageRanges } from '../../utils/pdf-page-ranges';
 import { UserPreferencesService } from '../../services/user-preferences.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface PdfOrganizerDialogData {
   documentId: string;
@@ -40,6 +41,7 @@ export interface PdfOrganizerDialogData {
     MatFormFieldModule, MatInputModule, MatProgressSpinnerModule, TranslatePipe, PdfPageGridComponent
   ],
   templateUrl: './pdf-organizer-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pdf-organizer-dialog.component.css']
 })
 export class PdfOrganizerDialogComponent implements OnInit, OnDestroy {

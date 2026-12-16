@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface TemplateNameDialogData {
   name?: string;
@@ -31,6 +32,7 @@ export interface TemplateNameDialogData {
       </button>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .ff { width: 100%; min-width: 280px; }
     [mat-dialog-content] { padding-top: 8px; }

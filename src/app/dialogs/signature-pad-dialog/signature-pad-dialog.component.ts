@@ -11,6 +11,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SignatureFieldType } from '../../models/signature.models';
 import { SwipeTabsDirective } from '../../directives/swipe-tabs.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface SignaturePadDialogData {
   /** SIGNATURE / INITIALS offer draw + type + upload; IMAGE / STAMP offer upload only. */
@@ -43,6 +44,7 @@ export const MAX_UPLOAD_WIDTH = 600;
   standalone: true,
   templateUrl: './signature-pad-dialog.component.html',
   styleUrls: ['./signature-pad-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [SwipeTabsDirective, 
     CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatCheckboxModule, MatFormFieldModule,
     MatIconModule, MatInputModule, MatTabsModule, TranslatePipe

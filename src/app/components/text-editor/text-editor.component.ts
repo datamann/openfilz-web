@@ -1,3 +1,4 @@
+import type { editor } from 'monaco-editor';
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy, NgZone, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -8,10 +9,12 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { TouchDetectionService } from '../../services/touch-detection.service';
 import { MonacoTouchSelection } from './monaco-touch-selection';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 declare const monaco: any;
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-text-editor',
   standalone: true,
   imports: [CommonModule, FormsModule, EditorComponent, MatIconModule, MatTooltipModule, TranslatePipe],
@@ -41,7 +44,7 @@ export class TextEditorComponent implements OnChanges, OnDestroy {
   private touchSelection: MonacoTouchSelection | null = null;
   private selectionListener: { dispose(): void } | null = null;
 
-  editorOptions = {
+  editorOptions: editor.IStandaloneEditorConstructionOptions = {
     theme: 'vs-light',
     language: 'plaintext',
     readOnly: false,

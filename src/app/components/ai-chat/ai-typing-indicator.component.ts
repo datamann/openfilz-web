@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-ai-typing-indicator',
@@ -10,6 +11,7 @@ import { Component } from '@angular/core';
       <span class="dot"></span>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     .typing-indicator {
       display: inline-flex;

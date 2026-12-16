@@ -13,6 +13,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { OnlyOfficeService, OnlyOfficeConfig } from '../../services/onlyoffice.service';
 import { DocumentLanguagePromptService } from '../../services/document-language-prompt.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Component for embedding OnlyOffice Document Editor.
@@ -44,6 +45,7 @@ import { DocumentLanguagePromptService } from '../../services/document-language-
             </div>
         </div>
     `,
+    changeDetection: ChangeDetectionStrategy.Eager,
     styles: [`
         .onlyoffice-container {
             width: 100%;

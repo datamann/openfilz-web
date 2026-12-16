@@ -2,6 +2,7 @@ import { Component, ElementRef, ViewChild, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MetadataKeySuggestion, filterMetadataKeys } from '../../utils/metadata-key-filter';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 let nextId = 0;
 
@@ -17,6 +18,7 @@ let nextId = 0;
   standalone: true,
   imports: [FormsModule, TranslatePipe],
   templateUrl: './metadata-key-input.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./metadata-key-input.component.css']
 })
 export class MetadataKeyInputComponent {

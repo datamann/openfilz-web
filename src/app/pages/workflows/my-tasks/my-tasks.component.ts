@@ -14,6 +14,7 @@ import { WorkflowTaskDTO, WorkflowTransition } from '../../../models/workflow.mo
 import { FileIconService } from '../../../services/file-icon.service';
 import { WorkflowReviewProgressComponent } from '../../../components/workflow-review-progress/workflow-review-progress.component';
 import { transitionIcon } from '../../../utils/workflow-spec';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "My tasks": one card per open task the user may act on, overdue first — the document and where it
@@ -29,6 +30,7 @@ import { transitionIcon } from '../../../utils/workflow-spec';
   imports: [LocalDatePipe, MatButtonModule, MatIconModule, MatMenuModule, MatProgressSpinnerModule, MatTooltipModule, TranslatePipe,
     WorkflowReviewProgressComponent],
   templateUrl: './my-tasks.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./my-tasks.component.css']
 })
 export class MyTasksComponent implements OnInit, OnChanges {

@@ -18,6 +18,7 @@ import { PdfInfo, PdfToolResult, SplitMode, SplitRequest } from '../../models/pd
 import { PdfGridPage, PdfPageGridComponent } from '../../components/pdf-page-grid/pdf-page-grid.component';
 import { chunkPages, cutPages, parsePageRanges, range } from '../../utils/pdf-page-ranges';
 import { FolderTreeDialogComponent } from '../folder-tree-dialog/folder-tree-dialog.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface PdfSplitDialogData {
   documentId: string;
@@ -47,6 +48,7 @@ interface ModeOption {
     MatInputModule, MatProgressSpinnerModule, TranslatePipe, PdfPageGridComponent
   ],
   templateUrl: './pdf-split-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pdf-split-dialog.component.css']
 })
 export class PdfSplitDialogComponent implements OnInit, OnDestroy {

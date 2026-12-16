@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AiChatService } from '../../services/ai-chat.service';
 import { AiConversation } from '../../models/ai-chat.models';
 import { appLocale } from '../../i18n/app-locale';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-ai-conversation-list',
@@ -20,6 +21,7 @@ import { appLocale } from '../../i18n/app-locale';
     TranslatePipe
   ],
   templateUrl: './ai-conversation-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./ai-conversation-list.component.css']
 })
 export class AiConversationListComponent implements OnInit, OnDestroy {

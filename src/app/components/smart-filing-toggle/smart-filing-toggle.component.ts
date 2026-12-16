@@ -14,6 +14,7 @@ import {
   SmartFilingInfoDialogComponent,
   SmartFilingInfoDialogData
 } from '../../dialogs/smart-filing-info-dialog/smart-filing-info-dialog.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * The smart filing switches — "Let OpenFilz choose the folder" and, when that is on,
@@ -28,6 +29,7 @@ import {
   standalone: true,
   imports: [MatSlideToggleModule, MatButtonModule, MatIconModule, MatTooltipModule, TranslatePipe],
   templateUrl: './smart-filing-toggle.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./smart-filing-toggle.component.css']
 })
 export class SmartFilingToggleComponent implements OnInit, OnDestroy {

@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SettingsService } from '../../services/settings.service';
 import { McpConnection } from '../../models/mcp-settings.models';
 import { McpSetupDialogComponent } from '../../dialogs/mcp-setup-dialog/mcp-setup-dialog.component';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "MCP server" section of the personal settings page: the two values a user needs to point an
@@ -22,6 +23,7 @@ import { McpSetupDialogComponent } from '../../dialogs/mcp-setup-dialog/mcp-setu
   standalone: true,
   imports: [CommonModule, MatIconModule, MatTooltipModule, TranslatePipe],
   templateUrl: './mcp-settings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./mcp-settings.component.css']
 })
 export class McpSettingsComponent {

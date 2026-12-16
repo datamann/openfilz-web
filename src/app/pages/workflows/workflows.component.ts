@@ -11,6 +11,7 @@ import { MyTasksComponent } from './my-tasks/my-tasks.component';
 import { WorkflowMonitorComponent } from './monitor/workflow-monitor.component';
 import { WorkflowDesignerComponent } from './designer/workflow-designer.component';
 import { SwipeTabsDirective } from '../../directives/swipe-tabs.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * The Workflows page: three tabs — My tasks, Monitor, Designer (the last one only for users who
@@ -22,6 +23,7 @@ import { SwipeTabsDirective } from '../../directives/swipe-tabs.directive';
   standalone: true,
   imports: [SwipeTabsDirective, AsyncPipe, MatIconModule, MatTabsModule, TranslatePipe, MyTasksComponent, WorkflowMonitorComponent, WorkflowDesignerComponent],
   templateUrl: './workflows.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workflows.component.css']
 })
 export class WorkflowsComponent implements OnInit, OnDestroy {

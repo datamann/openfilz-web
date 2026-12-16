@@ -24,6 +24,7 @@ import { CloudSignatureSubscription } from '../../models/signature.models';
 import { IS_ENTERPRISE } from '../../edition';
 import { LocalDatePipe } from '../../i18n/local-date.pipe';
 import { SwipeNavDirective } from '../../directives/swipe-nav.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /** One category of the settings page — one entry of the navigation, one pane. */
 export type SettingsSectionId =
@@ -54,6 +55,7 @@ interface SettingsSection {
     SwipeNavDirective
   ],
   templateUrl: './settings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./settings.component.css']
 })
 export class SettingsComponent implements OnInit {

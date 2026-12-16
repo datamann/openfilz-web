@@ -13,6 +13,7 @@ import { WorkflowService } from '../../services/workflow.service';
 import { WorkflowDefinitionDTO, WorkflowInstanceDTO, WorkflowState, WorkflowTransition } from '../../models/workflow.models';
 import { WorkflowDiagramComponent } from '../../components/workflow-diagram/workflow-diagram.component';
 import { minReviewers, validEmail } from '../../utils/workflow-spec';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface StartWorkflowDialogData {
   documentId: string;
@@ -36,6 +37,7 @@ export interface StartWorkflowDialogResult {
   imports: [FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule,
     MatProgressSpinnerModule, MatTooltipModule, TranslatePipe, WorkflowDiagramComponent],
   templateUrl: './start-workflow-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./start-workflow-dialog.component.css']
 })
 export class StartWorkflowDialogComponent implements OnInit {

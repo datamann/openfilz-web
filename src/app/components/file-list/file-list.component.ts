@@ -24,12 +24,14 @@ import { FileDraggableDirective } from '../../directives/file-draggable.directiv
 import { FolderDropZoneDirective } from '../../directives/folder-drop-zone.directive';
 import { AuthImageDirective } from '../../directives/auth-image.directive';
 import { DropEvent } from '../../services/drag-drop.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-file-list',
   standalone: true,
   templateUrl: './file-list.component.html',
   styleUrls: ['./file-list.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule,
     MatTableModule,

@@ -7,6 +7,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { FilingOutcome } from '../../models/smart-filing.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * What the recap needs from the service. Callbacks rather than the service itself: the service
@@ -46,6 +47,7 @@ interface RecapGroup {
   standalone: true,
   templateUrl: './smart-filing-recap-dialog.component.html',
   styleUrls: ['./smart-filing-recap-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatTooltipModule, TranslatePipe]
 })
 export class SmartFilingRecapDialogComponent {

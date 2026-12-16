@@ -10,6 +10,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DocumentInsightsService } from '../../../services/document-insights.service';
 import { SmartFilingService } from '../../../services/smart-filing.service';
 import { DocumentInsights, FilingOutcome } from '../../../models/smart-filing.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "Insights" section of the details panel for FILE documents: the facts OpenFilz derived from
@@ -25,6 +26,7 @@ import { DocumentInsights, FilingOutcome } from '../../../models/smart-filing.mo
   standalone: true,
   imports: [LocalDatePipe, NgTemplateOutlet, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule, TranslatePipe],
   templateUrl: './document-insights.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./document-insights.component.css']
 })
 export class DocumentInsightsComponent implements OnChanges {

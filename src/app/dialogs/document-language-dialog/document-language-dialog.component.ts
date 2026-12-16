@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { DocumentLanguageInfo } from '../../services/onlyoffice.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface DocumentLanguageDialogData {
   fileName?: string;
@@ -31,6 +32,7 @@ const LANGUAGE_TAGS = ['fr-FR', 'en-US', 'en-GB', 'de-DE', 'es-ES', 'it-IT', 'nl
   standalone: true,
   templateUrl: './document-language-dialog.component.html',
   styleUrls: ['./document-language-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatDialogModule, MatButtonModule, MatIconModule, FormsModule, TranslatePipe],
 })
 export class DocumentLanguageDialogComponent {

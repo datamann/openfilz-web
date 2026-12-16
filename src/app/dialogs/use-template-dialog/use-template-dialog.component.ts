@@ -15,6 +15,7 @@ import {
   InstantiateTemplateRequest, SignatureEnvelopeDTO, SignatureTemplateDTO, TemplateRoleBinding
 } from '../../models/signature.models';
 import { recipientColor, validEmail } from '../../utils/signature-envelope';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface UseTemplateDialogData {
   template: SignatureTemplateDTO;
@@ -38,6 +39,7 @@ interface BindingRow extends TemplateRoleBinding {
   standalone: true,
   templateUrl: './use-template-dialog.component.html',
   styleUrls: ['./use-template-dialog.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     CommonModule, FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatIconModule,
     MatInputModule, MatProgressSpinnerModule, MatSnackBarModule, TranslatePipe

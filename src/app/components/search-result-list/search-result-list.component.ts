@@ -20,6 +20,7 @@ import { AiOrganizeAccessService } from '../../services/ai-organize-access.servi
 import { InsightFacetsService } from '../../services/insight-facets.service';
 import { AuthImageDirective } from '../../directives/auth-image.directive';
 import { appLocale } from '../../i18n/app-locale';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Search results as rich rows: icon or thumbnail, the name with the query terms highlighted,
@@ -35,6 +36,7 @@ import { appLocale } from '../../i18n/app-locale';
   standalone: true,
   imports: [MatIconModule, MatButtonModule, MatCheckboxModule, MatTooltipModule, MatMenuModule, MatDividerModule, TranslatePipe, AuthImageDirective],
   templateUrl: './search-result-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./search-result-list.component.css']
 })
 export class SearchResultListComponent {

@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import { transitionIcon, validEmail } from '../../utils/workflow-spec';
 import { WorkflowTransitionStyle } from '../../models/workflow.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface WorkflowDecisionDialogData {
   /** Dialog title (already translated). */
@@ -45,6 +46,7 @@ export interface WorkflowDecisionDialogResult {
   standalone: true,
   imports: [FormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, TranslatePipe],
   templateUrl: './workflow-decision-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workflow-decision-dialog.component.css']
 })
 export class WorkflowDecisionDialogComponent {

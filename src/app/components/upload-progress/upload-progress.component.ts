@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
 
 import { ResumableUploadService } from '../../services/resumable-upload.service';
 import { UploadProgress } from '../../models/upload.models';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Component that displays TUS upload progress.
@@ -30,6 +31,7 @@ import { UploadProgress } from '../../models/upload.models';
     TranslatePipe
   ],
   templateUrl: './upload-progress.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./upload-progress.component.css']
 })
 export class UploadProgressComponent implements OnInit, OnDestroy {

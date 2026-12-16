@@ -73,6 +73,7 @@ import { environment } from '../../../environments/environment';
 type FolderConflictItem = BatchConflictItem & { parentId?: string };
 
 import { quotaErrorKey } from '../../utils/quota-errors';
+import { ChangeDetectionStrategy } from '@angular/core';
 @Component({
   selector: 'app-file-explorer',
   template: `
@@ -238,6 +239,7 @@ import { quotaErrorKey } from '../../utils/quota-errors';
   `,
   styleUrls: ['./file-explorer.component.css'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     MatDialogModule,
     MatSnackBarModule,

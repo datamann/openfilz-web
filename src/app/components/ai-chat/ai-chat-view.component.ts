@@ -12,6 +12,7 @@ import { AiMessageComponent } from './ai-message.component';
 import { AiTypingIndicatorComponent } from './ai-typing-indicator.component';
 import { AiNoModelPanelComponent } from '../ai-no-model-panel/ai-no-model-panel.component';
 import { AiNoModelService } from '../../services/ai-no-model.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-ai-chat-view',
@@ -27,6 +28,7 @@ import { AiNoModelService } from '../../services/ai-no-model.service';
     AiNoModelPanelComponent
   ],
   templateUrl: './ai-chat-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./ai-chat-view.component.css']
 })
 export class AiChatViewComponent implements OnInit, OnDestroy, AfterViewChecked {

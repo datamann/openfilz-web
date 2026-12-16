@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AiChatPanelComponent } from './ai-chat-panel.component';
 import { AiChatService } from '../../services/ai-chat.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-ai-chat-fab',
@@ -16,6 +17,7 @@ import { AiChatService } from '../../services/ai-chat.service';
     AiChatPanelComponent
   ],
   templateUrl: './ai-chat-fab.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./ai-chat-fab.component.css']
 })
 export class AiChatFabComponent implements OnInit, OnDestroy {

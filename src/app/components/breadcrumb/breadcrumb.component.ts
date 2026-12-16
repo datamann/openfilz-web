@@ -7,12 +7,14 @@ import { ElementInfo, Root } from '../../models/document.models';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FolderDropZoneDirective } from '../../directives/folder-drop-zone.directive';
 import { DropEvent } from '../../services/drag-drop.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-breadcrumb',
   standalone: true,
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatButtonModule, MatIconModule, MatTooltipModule, TranslatePipe, FolderDropZoneDirective],
 })
 export class BreadcrumbComponent {

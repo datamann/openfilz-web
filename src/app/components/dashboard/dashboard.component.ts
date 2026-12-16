@@ -18,6 +18,7 @@ import { OnlyOfficeService } from '../../services/onlyoffice.service';
 import { DocumentType, ElementInfo, FileItem } from '../../models/document.models';
 import { environment } from '../../../environments/environment';
 import { appLocale } from '../../i18n/app-locale';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface DashboardFileItem extends FileItem {
   owner: string;
@@ -60,6 +61,7 @@ export interface FileTypeDistribution {
     MatTooltipModule
 ],
   templateUrl: './dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {

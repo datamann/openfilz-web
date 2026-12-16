@@ -460,7 +460,9 @@ export class SwipeTabsDirective implements OnInit, AfterViewInit, OnDestroy {
 
   /** Material's tab transition duration, so the two halves of the move stay in step. */
   private animationDuration(): number {
-    const duration = this.tabGroup.animationDuration;
+    const configured = this.tabGroup.animationDuration;
+    const duration = typeof configured === 'object' ? configured.body : configured;
+    if (typeof duration === 'number') return duration;
     const value = parseFloat(duration);
     if (isNaN(value)) {
       return 500;

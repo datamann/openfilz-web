@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * Flag of a UI language, drawn as inline SVG.
@@ -76,6 +77,7 @@ import { Component, Input } from '@angular/core';
             stroke="rgba(15, 23, 42, .22)" stroke-width="0.7"></rect>
     </svg>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { display: inline-flex; align-items: center; }
     .flag { display: block; border-radius: 3px; }

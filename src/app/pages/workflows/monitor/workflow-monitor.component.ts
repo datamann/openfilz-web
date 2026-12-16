@@ -22,6 +22,7 @@ import { WorkflowDiagramComponent } from '../../../components/workflow-diagram/w
 import { ConfirmDialogComponent } from '../../../dialogs/confirm-dialog/confirm-dialog.component';
 import { WorkflowReviewProgressComponent } from '../../../components/workflow-review-progress/workflow-review-progress.component';
 import { SwipeNavDirective } from '../../../directives/swipe-nav.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 /**
  * "Monitor": status tabs with their counts (they are the status filter), the workflow / "mine"
@@ -36,6 +37,7 @@ import { SwipeNavDirective } from '../../../directives/swipe-nav.directive';
     MatSelectModule, MatSlideToggleModule, MatTooltipModule, TranslatePipe, WorkflowDiagramComponent,
     WorkflowReviewProgressComponent, SwipeNavDirective],
   templateUrl: './workflow-monitor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./workflow-monitor.component.css']
 })
 export class WorkflowMonitorComponent implements OnInit, OnChanges {

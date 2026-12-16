@@ -14,6 +14,7 @@ import { PdfToolsService } from '../../services/pdf-tools.service';
 import { OutputMode, PdfInfo, PdfToolResult, RotateRequest } from '../../models/pdf-tools.models';
 import { parsePageRanges } from '../../utils/pdf-page-ranges';
 import { UserPreferencesService } from '../../services/user-preferences.service';
+import { ChangeDetectionStrategy } from '@angular/core';
 
 export interface PdfRotateDialogData {
   items: { id: string; name: string }[];
@@ -33,6 +34,7 @@ type PagesMode = 'all' | 'odd' | 'even' | 'custom';
     MatProgressSpinnerModule, TranslatePipe
   ],
   templateUrl: './pdf-rotate-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pdf-rotate-dialog.component.css']
 })
 export class PdfRotateDialogComponent implements OnInit {
