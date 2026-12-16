@@ -5,11 +5,11 @@ import { APP_LANGUAGES, AppLanguage, applyDocumentLanguage, DEFAULT_LANGUAGE, fi
 import { LanguageFlagComponent } from '../../i18n/language-flag.component';
 import { DomSanitizer, SafeHtml } from "@angular/platform-browser";
 import { NavigationEnd, Router } from "@angular/router";
-import { Subject, Subscription } from "rxjs";
+import { Subject, Subscription, of } from "rxjs";
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { SearchService } from "../../services/search.service";
-import { debounceTime, distinctUntilChanged, filter as rxFilter, switchMap, tap } from "rxjs/operators";
+import { catchError, debounceTime, distinctUntilChanged, filter as rxFilter, switchMap, tap } from "rxjs/operators";
 import { Suggestion, SearchFilters } from "../../models/document.models";
 import { DocumentApiService } from "../../services/document-api.service";
 import { SearchFiltersComponent } from "../search-filters/search-filters.component";
@@ -85,7 +85,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
       debounceTime(300),
       distinctUntilChanged(),
       tap(() => this.suggestionStartTime = performance.now()),
-      switchMap(query => this.searchService.getSuggestions(query))
+      switchMap(query => this.searchService.getSuggestions(query).pipe(
+        catchError(() => of([] as Suggestion[]))
+      ))
     ).subscribe(suggestions => {
       this.suggestionTimeMs = Math.round(performance.now() - this.suggestionStartTime);
       this.suggestions = suggestions;
