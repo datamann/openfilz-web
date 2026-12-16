@@ -313,7 +313,10 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
     });
   }
 
+  private viewRequestSequence = 0;
+
   ngOnDestroy(): void {
+    this.viewRequestSequence++;
     if (this.queryParamsSubscription) {
       this.queryParamsSubscription.unsubscribe();
     }
@@ -592,6 +595,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   private loadFolderById(folderId: string) {
+    const sequence = ++this.viewRequestSequence;
     this.loading = true;
 
     // Fetch folder info and ancestors in parallel
@@ -600,6 +604,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       ancestors: this.documentApi.getDocumentAncestors(folderId)
     }).subscribe({
       next: ({ folderInfo, ancestors }) => {
+        if (sequence !== this.viewRequestSequence) return;
         // Build breadcrumb trail from ancestors + current folder
         // Filter out the current folder from ancestors to avoid duplicates
         this.breadcrumbTrail = [
@@ -626,6 +631,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         this.loadFolder(this.breadcrumbTrail[this.breadcrumbTrail.length - 1], true, false, false);
       },
       error: (err) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.showHttpError(err, 'fileExplorer.loadFolderError');
         this.loading = false;
         this.router.navigate(['/my-folder']);
@@ -635,6 +641,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   private navigateToFile(fileId: string, openViewer: boolean = false): void {
+    const sequence = ++this.viewRequestSequence;
     this.loading = true;
 
     // Fetch file info, ancestors, and position in parallel
@@ -644,6 +651,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       position: this.documentApi.getDocumentPosition(fileId, this.sortBy, this.sortOrder)
     }).subscribe({
       next: ({ documentInfo, ancestors, position }) => {
+        if (sequence !== this.viewRequestSequence) return;
         // Build breadcrumb trail from ancestors (this is the path to the file's parent folder)
         this.breadcrumbTrail = ancestors.map(ancestor => ({
           id: ancestor.id,
@@ -685,6 +693,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         });
       },
       error: (err) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.snackBar.open(this.translate.instant('fileExplorer.navigateToFileError'), this.translate.instant('common.close'), { duration: 3000 });
         this.loading = false;
         this.router.navigate(['/my-folder']);
@@ -694,6 +703,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   private loadItemsAndFocusFile(targetFileId: string, openViewer: boolean = false, documentInfo?: any): void {
+    const sequence = ++this.viewRequestSequence;
     this.documentApi.listFolder(
       this.currentFolder?.id,
       this.pageIndex + 1,
@@ -703,6 +713,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.sortOrder
     ).subscribe({
       next: (response: ElementInfo[]) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.populateFolderContents(response);
 
         // Find and focus the target file
@@ -716,6 +727,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
 
           // Open file viewer or metadata panel after a short delay
           setTimeout(() => {
+            if (sequence !== this.viewRequestSequence) return;
             if (openViewer) {
               // Open file viewer dialog
               const item = this.items[targetIndex];
@@ -725,6 +737,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         }
       },
       error: (error) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.showHttpError(error, 'fileExplorer.loadContentsError');
         this.loading = false;
       }
@@ -732,8 +745,10 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   private focusFileItem(fileId: string): void {
+    const sequence = this.viewRequestSequence;
     // Use setTimeout to ensure DOM is rendered
     setTimeout(() => {
+      if (sequence !== this.viewRequestSequence) return;
       const element = document.querySelector(`[data-file-id="${fileId}"]`) as HTMLElement;
       const scrollContainer = document.querySelector('.file-explorer-content') as HTMLElement;
 
@@ -773,6 +788,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   loadFolder(folder?: FileItem, fromBreadcrumb: boolean = false, appendBreadCrumb: boolean = false, updateHistory: boolean = true) {
+    const sequence = ++this.viewRequestSequence;
     this.loading = true;
     this.currentFolder = folder;
 
@@ -794,11 +810,13 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
 
     this.documentApi.listFolderAndCount(this.currentFolder?.id, 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).subscribe({
       next: (listAndCount: ListFolderAndCountResponse) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.totalItems = listAndCount.count;
         this.pageIndex = 0;
         this.populateFolderContents(listAndCount.listFolder);
       },
       error: (error) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.showHttpError(error, 'fileExplorer.loadContentsError');
         this.loading = false;
       }
@@ -806,12 +824,15 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   override loadItems() {
+    const sequence = ++this.viewRequestSequence;
     this.loading = true;
     this.documentApi.listFolder(this.currentFolder?.id, this.pageIndex + 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).subscribe({
       next: (response: ElementInfo[]) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.populateFolderContents(response);
       },
       error: (error) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.showHttpError(error, 'fileExplorer.loadContentsError');
         this.loading = false;
       }
@@ -1107,11 +1128,13 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   private navigateToNewDocumentAndOpen(documentId: string, documentName: string): void {
+    const sequence = ++this.viewRequestSequence;
     this.loading = true;
 
     // Get the position of the new document based on current sorting
     this.documentApi.getDocumentPosition(documentId, this.sortBy, this.sortOrder).subscribe({
       next: (position) => {
+        if (sequence !== this.viewRequestSequence) return;
         // Calculate target page (0-indexed)
         const targetPage = Math.floor(position.position / this.pageSize);
         this.pageIndex = targetPage;
@@ -1121,6 +1144,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         this.loadItemsAndOpenDocument(documentId, documentName);
       },
       error: () => {
+        if (sequence !== this.viewRequestSequence) return;
         // Fallback: just reload the current folder
         this.loadFolder(this.currentFolder);
       }
@@ -1128,6 +1152,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   private loadItemsAndOpenDocument(documentId: string, documentName: string): void {
+    const sequence = ++this.viewRequestSequence;
     this.documentApi.listFolder(
       this.currentFolder?.id,
       this.pageIndex + 1,
@@ -1137,6 +1162,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.sortOrder
     ).subscribe({
       next: (response: ElementInfo[]) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.populateFolderContents(response);
 
         // Find and focus the target document
@@ -1150,11 +1176,13 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
 
           // Open file viewer after a short delay
           setTimeout(() => {
+            if (sequence !== this.viewRequestSequence) return;
             this.openFileViewer(this.items[targetIndex]);
           }, 300);
         }
       },
       error: (error) => {
+        if (sequence !== this.viewRequestSequence) return;
         console.log(error);
         this.snackBar.open(this.translate.instant('fileExplorer.loadContentsError'), this.translate.instant('common.close'), { duration: 3000 });
         this.loading = false;
@@ -1163,11 +1191,13 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   private navigateToNewFolder(folderId: string): void {
+    const sequence = ++this.viewRequestSequence;
     this.loading = true;
 
     // Get the position of the new folder based on current sorting
     this.documentApi.getDocumentPosition(folderId, this.sortBy, this.sortOrder).subscribe({
       next: (position) => {
+        if (sequence !== this.viewRequestSequence) return;
         // Calculate target page (0-indexed)
         const targetPage = Math.floor(position.position / this.pageSize);
         this.pageIndex = targetPage;
@@ -1176,6 +1206,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         this.loadItemsAndFocusFolder(folderId);
       },
       error: () => {
+        if (sequence !== this.viewRequestSequence) return;
         // Fallback: just reload the current folder
         this.loadFolder(this.currentFolder);
       }
@@ -1183,6 +1214,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
   }
 
   private loadItemsAndFocusFolder(folderId: string): void {
+    const sequence = ++this.viewRequestSequence;
     this.documentApi.listFolder(
       this.currentFolder?.id,
       this.pageIndex + 1,
@@ -1192,6 +1224,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.sortOrder
     ).subscribe({
       next: (response: ElementInfo[]) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.populateFolderContents(response);
 
         // Find and focus the target folder
@@ -1205,6 +1238,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         }
       },
       error: (error) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.showHttpError(error, 'fileExplorer.loadContentsError');
         this.loading = false;
       }
@@ -2183,11 +2217,13 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
    * For multiple files upload: just navigate to the page without focus/panel.
    */
   private navigateToUploadedFile(fileId: string, focusElement: boolean): void {
+    const sequence = ++this.viewRequestSequence;
     this.loading = true;
 
     // Get the document position to find the correct page
     this.documentApi.getDocumentPosition(fileId, this.sortBy, this.sortOrder).subscribe({
       next: (position) => {
+        if (sequence !== this.viewRequestSequence) return;
         // Calculate target page (0-indexed)
         const targetPage = Math.floor(position.position / this.pageSize);
         this.pageIndex = targetPage;
@@ -2197,6 +2233,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         this.loadItemsAfterUpload(fileId, focusElement);
       },
       error: () => {
+        if (sequence !== this.viewRequestSequence) return;
         // Fallback: just reload the current folder
         this.loadFolder(this.currentFolder);
       }
@@ -2207,6 +2244,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
    * Load items after upload and optionally focus on the uploaded file.
    */
   private loadItemsAfterUpload(targetFileId: string, focusElement: boolean): void {
+    const sequence = ++this.viewRequestSequence;
     this.documentApi.listFolder(
       this.currentFolder?.id,
       this.pageIndex + 1,
@@ -2216,6 +2254,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.sortOrder
     ).subscribe({
       next: (response: ElementInfo[]) => {
+        if (sequence !== this.viewRequestSequence) return;
         this.populateFolderContents(response);
 
         if (focusElement) {
@@ -2233,6 +2272,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
         // For multiple files, just load the page without focus/panel
       },
       error: (error) => {
+        if (sequence !== this.viewRequestSequence) return;
         console.log(error);
         this.snackBar.open(this.translate.instant('fileExplorer.loadContentsError'), this.translate.instant('common.close'), { duration: 3000 });
         this.loading = false;
