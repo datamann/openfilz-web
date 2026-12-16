@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -535,7 +536,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       }
     });
 
-    this.breadcrumbService.navigation$.subscribe(folder => {
+    this.breadcrumbService.navigation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(folder => {
       // Close metadata panel if open when navigating via breadcrumb
       if (this.metadataPanelOpen) {
         this.closeMetadataPanel();
@@ -598,7 +599,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
     forkJoin({
       folderInfo: this.documentApi.getDocumentInfo(folderId),
       ancestors: this.documentApi.getDocumentAncestors(folderId)
-    }).subscribe({
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ folderInfo, ancestors }) => {
         // Build breadcrumb trail from ancestors + current folder
         // Filter out the current folder from ancestors to avoid duplicates
@@ -642,7 +643,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       documentInfo: this.documentApi.getDocumentInfo(fileId),
       ancestors: this.documentApi.getDocumentAncestors(fileId),
       position: this.documentApi.getDocumentPosition(fileId, this.sortBy, this.sortOrder)
-    }).subscribe({
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ documentInfo, ancestors, position }) => {
         // Build breadcrumb trail from ancestors (this is the path to the file's parent folder)
         this.breadcrumbTrail = ancestors.map(ancestor => ({
@@ -701,7 +702,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.currentFilters,
       this.sortBy,
       this.sortOrder
-    ).subscribe({
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: ElementInfo[]) => {
         this.populateFolderContents(response);
 
@@ -792,7 +793,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.updateUrlWithFolder(folder?.id);
     }
 
-    this.documentApi.listFolderAndCount(this.currentFolder?.id, 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).subscribe({
+    this.documentApi.listFolderAndCount(this.currentFolder?.id, 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (listAndCount: ListFolderAndCountResponse) => {
         this.totalItems = listAndCount.count;
         this.pageIndex = 0;
@@ -807,7 +808,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
 
   override loadItems() {
     this.loading = true;
-    this.documentApi.listFolder(this.currentFolder?.id, this.pageIndex + 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).subscribe({
+    this.documentApi.listFolder(this.currentFolder?.id, this.pageIndex + 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: ElementInfo[]) => {
         this.populateFolderContents(response);
       },
@@ -1135,7 +1136,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.currentFilters,
       this.sortBy,
       this.sortOrder
-    ).subscribe({
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: ElementInfo[]) => {
         this.populateFolderContents(response);
 
@@ -1190,7 +1191,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.currentFilters,
       this.sortBy,
       this.sortOrder
-    ).subscribe({
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: ElementInfo[]) => {
         this.populateFolderContents(response);
 
@@ -2214,7 +2215,7 @@ export class FileExplorerComponent extends FileOperationsComponent implements On
       this.currentFilters,
       this.sortBy,
       this.sortOrder
-    ).subscribe({
+    ).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (response: ElementInfo[]) => {
         this.populateFolderContents(response);
 

@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Component, OnInit, inject } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
@@ -57,7 +58,7 @@ export class FavoritesComponent extends FileOperationsComponent implements OnIni
   }
 
   override ngOnInit() {
-    this.searchService.filters$.subscribe((filters: SearchFilters | undefined) => {
+    this.searchService.filters$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filters: SearchFilters | undefined) => {
       this.currentFilters = filters;
       this.loadFavorites();
     });
@@ -75,7 +76,7 @@ export class FavoritesComponent extends FileOperationsComponent implements OnIni
 
   loadFavorites() {
     this.loading = true;
-    this.documentApi.listFavoritesAndCount(this.pageIndex + 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).subscribe({
+    this.documentApi.listFavoritesAndCount(this.pageIndex + 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (listAndCount: ListFolderAndCountResponse) => {
         this.totalItems = listAndCount.count;
         this.pageIndex = 0;

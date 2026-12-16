@@ -1,4 +1,5 @@
-import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, HostListener, OnInit, inject } from '@angular/core';
 
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -77,7 +78,11 @@ export class RecycleBinComponent implements OnInit {
   private breadcrumbService = inject(BreadcrumbService);
   private translate = inject(TranslateService);
 
-  constructor() { }
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.clickTimeout));
+  }
 
   @HostListener('document:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent) {
@@ -104,7 +109,7 @@ export class RecycleBinComponent implements OnInit {
     this.loadDeletedItems();
 
     // Listen for breadcrumb navigation
-    this.breadcrumbService.navigation$.subscribe((folder: FileItem | null) => {
+    this.breadcrumbService.navigation$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((folder: FileItem | null) => {
       if (folder === null) {
         // Navigate back to recycle bin root
         this.breadcrumbTrail = [];
@@ -147,7 +152,7 @@ export class RecycleBinComponent implements OnInit {
     }
 
     // Otherwise, load root recycle bin items
-    this.documentApi.listDeletedItems().subscribe({
+    this.documentApi.listDeletedItems().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (deletedItems: ElementInfo[]) => {
         this.totalItems = deletedItems.length;
         this.pageIndex = Math.min(this.pageIndex, Math.max(0, Math.ceil(this.totalItems / this.pageSize) - 1));
@@ -178,7 +183,7 @@ export class RecycleBinComponent implements OnInit {
     if (folder.id !== this.currentFolder?.id) this.pageIndex = 0;
     this.currentFolder = folder;
 
-    this.documentApi.listDeletedFolderAndCount(folder.id, this.pageIndex + 1, this.pageSize).subscribe({
+    this.documentApi.listDeletedFolderAndCount(folder.id, this.pageIndex + 1, this.pageSize).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (listAndCount: ListFolderAndCountResponse) => {
         this.totalItems = listAndCount.count;
         const lastPage = Math.max(0, Math.ceil(this.totalItems / this.pageSize) - 1);

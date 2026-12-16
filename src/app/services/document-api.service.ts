@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
-import { filter, forkJoin, map, MonoTypeOperatorFunction, Observable, of, tap } from 'rxjs';
+import { filter, forkJoin, map, MonoTypeOperatorFunction, Observable, of, take, tap } from 'rxjs';
 import { Apollo, gql } from 'apollo-angular';
 import {
   AncestorInfo,
@@ -286,6 +286,7 @@ export class DocumentApiService {
       variables: { request1, request2 }
     }).valueChanges.pipe(
       filter(result => !result.loading),
+      take(1),
       rethrowQueryError(),
       map(result => ({
         listFolder: result.data.listFolder,
@@ -316,6 +317,7 @@ export class DocumentApiService {
       variables: { request }
     }).valueChanges.pipe(
       filter(result => !result.loading),
+      take(1),
       rethrowQueryError(),
       map(result => result.data.listFolder)
     );
@@ -423,6 +425,7 @@ export class DocumentApiService {
       variables: { request1, request2 }
     }).valueChanges.pipe(
       filter(result => !result.loading),
+      take(1),
       rethrowQueryError(),
       map(result => ({
         listFolder: result.data.listFolder,
@@ -449,6 +452,7 @@ export class DocumentApiService {
       variables: { request }
     }).valueChanges.pipe(
       filter(result => !result.loading),
+      take(1),
       rethrowQueryError(),
       map(result => ({
         listFolder: result.data.listAllFolder,
@@ -467,6 +471,7 @@ export class DocumentApiService {
       variables: { request }
     }).valueChanges.pipe(
       filter(result => !result.loading),
+      take(1),
       rethrowQueryError(),
       map(result => result.data?.countAllFolder ?? 0)
     );
@@ -494,6 +499,7 @@ export class DocumentApiService {
       variables: { request1, request2 }
     }).valueChanges.pipe(
       filter(result => !result.loading),
+      take(1),
       rethrowQueryError(),
       map(result => ({
         listFolder: result.data.listFavorites,
@@ -820,6 +826,7 @@ export class DocumentApiService {
       variables: { query: query?.trim() ? query : null, filters: filterInputs, sort, page, size }
     }).valueChanges.pipe(
       filter(result => !result.loading),
+      take(1),
       rethrowQueryError(),
       map(result => result.data.searchDocuments)
     );
