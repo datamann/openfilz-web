@@ -215,7 +215,8 @@ export class WorkflowEditorComponent implements OnInit {
   }
 
   onLabelChange(s: EditableState): void {
-    if (!s.keyLocked) s.key = uniqueKey(s.label, this.states.filter(x => x !== s).map(x => x.key));
+    // Keys are persistent transition targets; labels may change in any language.
+    // The key is assigned once when the state is created.
     this.touch();
   }
 
