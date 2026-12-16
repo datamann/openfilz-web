@@ -881,7 +881,7 @@ export class FileViewerDialogComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   saveDocument(closeAfterSave: boolean = false) {
-    if (!this.canEditDocument || !this.textContent) return;
+    if (!this.canEditDocument || this.textContent == null) return;
 
     this.loading = true;
     // Create a Blob from the content
