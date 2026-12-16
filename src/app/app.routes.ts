@@ -1,3 +1,4 @@
+import { workflowUnsavedGuard } from './guards/workflow-unsaved.guard';
 import { Routes } from '@angular/router';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { FileExplorerComponent } from './components/file-explorer/file-explorer.component';
@@ -28,6 +29,6 @@ export const routes: Routes = [
   { path: 'sign', loadComponent: () => import('./pages/sign/sign.component').then(m => m.SignComponent) },
   // Workflows: My tasks / Monitor / Designer (hidden when openfilz.workflows.active is off) + the definition editor
   { path: 'workflows', loadComponent: () => import('./pages/workflows/workflows.component').then(m => m.WorkflowsComponent), canActivate: [authGuard, workflowsGuard] },
-  { path: 'workflows/definitions/:id', loadComponent: () => import('./pages/workflows/designer/workflow-editor.component').then(m => m.WorkflowEditorComponent), canActivate: [authGuard, workflowsGuard] },
+  { path: 'workflows/definitions/:id', canDeactivate: [workflowUnsavedGuard], loadComponent: () => import('./pages/workflows/designer/workflow-editor.component').then(m => m.WorkflowEditorComponent), canActivate: [authGuard, workflowsGuard] },
   { path: '**', redirectTo: '/dashboard' } // Wildcard route for undefined paths
 ];
