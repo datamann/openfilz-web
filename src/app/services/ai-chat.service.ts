@@ -1,6 +1,6 @@
 import { Injectable, inject, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, Subject, firstValueFrom, isObservable, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, defer, filter, firstValueFrom, isObservable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
 import { environment } from '../../environments/environment';
@@ -40,6 +40,7 @@ export class AiChatService {
   closeRequested$ = new Subject<void>();
 
   private abortController: AbortController | null = null;
+  private conversationSequence = 0;
 
   /**
    * The chat is offered: AI on and the assistant not switched off (a missing model keeps it offered,
@@ -60,7 +61,11 @@ export class AiChatService {
   }
 
   loadConversationMessages(conversationId: string): Observable<AiMessage[]> {
-    return this.http.get<AiMessage[]>(`${this.baseUrl}/ai/conversations/${conversationId}`).pipe(
+    return defer(() => {
+      this.cancelStreaming();
+      const sequence = ++this.conversationSequence;
+      return this.http.get<AiMessage[]>(`${this.baseUrl}/ai/conversations/${conversationId}`).pipe(
+      filter(() => sequence === this.conversationSequence),
       tap(messages => {
         // Backend returns messages without role distinction via this endpoint;
         // they alternate user/assistant. We need to infer role from content or accept
@@ -73,7 +78,8 @@ export class AiChatService {
         this.currentMessages$.next(mapped);
         this.currentConversationId$.next(conversationId);
       })
-    );
+      );
+    });
   }
 
   deleteConversation(conversationId: string): Observable<void> {
@@ -82,6 +88,8 @@ export class AiChatService {
         const updated = this.conversations$.value.filter(c => c.id !== conversationId);
         this.conversations$.next(updated);
         if (this.currentConversationId$.value === conversationId) {
+          this.cancelStreaming();
+          this.conversationSequence++;
           this.currentConversationId$.next(null);
           this.currentMessages$.next([]);
           this.panelView$.next('conversations');
@@ -91,6 +99,8 @@ export class AiChatService {
   }
 
   startNewConversation(): void {
+    this.cancelStreaming();
+    this.conversationSequence++;
     this.currentConversationId$.next(null);
     this.currentMessages$.next([]);
     this.panelView$.next('chat');
@@ -103,6 +113,8 @@ export class AiChatService {
   }
 
   goBackToList(): void {
+    this.cancelStreaming();
+    this.conversationSequence++;
     this.panelView$.next('conversations');
     this.loadConversations().subscribe();
   }
@@ -136,6 +148,11 @@ export class AiChatService {
   }
 
   async sendMessage(message: string): Promise<void> {
+    this.cancelStreaming();
+    this.conversationSequence++;
+    const controller = new AbortController();
+    this.abortController = controller;
+    const isCurrent = () => this.abortController === controller && !controller.signal.aborted;
     const conversationId = this.currentConversationId$.value;
 
     // Add user message immediately
@@ -160,7 +177,7 @@ export class AiChatService {
     try {
       const tokenResult = this.oidcSecurityService.getAccessToken();
       const token = await firstValueFrom(isObservable(tokenResult) ? tokenResult : of(tokenResult));
-      this.abortController = new AbortController();
+      if (!isCurrent()) return;
 
       const body = JSON.stringify({
         message,
@@ -175,11 +192,13 @@ export class AiChatService {
           ...(token ? { 'Authorization': `Bearer ${token}` } : {})
         },
         body,
-        signal: this.abortController.signal
+        signal: controller.signal
       });
+      if (!isCurrent()) return;
 
       if (!response.ok) {
         const conflict = response.status === 409 ? await response.json().catch(() => null) : null;
+        if (!isCurrent()) return;
         if (isAiKeyUnreadable(response.status, conflict)) {
           // The user's saved key can no longer be read: drop the unanswered turn, the chat asks them to save it again
           this.ngZone.run(() => {
@@ -211,7 +230,7 @@ export class AiChatService {
 
       while (true) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done || !isCurrent()) break;
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
@@ -224,36 +243,35 @@ export class AiChatService {
 
           try {
             const event: AiChatStreamEvent = JSON.parse(jsonStr);
-            this.ngZone.run(() => this.handleStreamEvent(event));
+            this.ngZone.run(() => this.handleStreamEvent(event, assistantMsg));
           } catch {
             // Skip malformed JSON lines
           }
         }
       }
     } catch (err: any) {
-      if (err.name === 'AbortError') return;
+      if (!isCurrent() || err.name === 'AbortError') return;
       this.ngZone.run(() => {
-        const msgs = [...this.currentMessages$.value];
-        const last = msgs[msgs.length - 1];
-        if (last?.role === 'assistant') {
-          last.type = 'ERROR';
-          last.content = last.content || err.message || 'An error occurred';
-          this.currentMessages$.next(msgs);
-        }
+        assistantMsg.type = 'ERROR';
+        assistantMsg.content = assistantMsg.content || err.message || 'An error occurred';
+        this.currentMessages$.next([...this.currentMessages$.value]);
       });
     } finally {
-      this.ngZone.run(() => {
-        this.isStreaming$.next(false);
-        this.abortController = null;
-      });
+      // An old turn must never clear the replacement turn's controller or busy flag.
+      if (this.abortController === controller) {
+        this.ngZone.run(() => {
+          this.isStreaming$.next(false);
+          this.abortController = null;
+        });
+      }
     }
   }
 
-  private handleStreamEvent(event: AiChatStreamEvent): void {
+  private handleStreamEvent(event: AiChatStreamEvent, assistant: AiMessage): void {
     if (event.type === 'MESSAGE') {
       const msgs = [...this.currentMessages$.value];
-      const last = msgs[msgs.length - 1];
-      if (last?.role === 'assistant') {
+      const last = assistant;
+      if (last.role === 'assistant') {
         last.content += event.content || '';
         if (!last.conversationId && event.conversationId) {
           last.conversationId = event.conversationId;
@@ -271,8 +289,8 @@ export class AiChatService {
       this.isStreaming$.next(false);
     } else if (event.type === 'ERROR') {
       const msgs = [...this.currentMessages$.value];
-      const last = msgs[msgs.length - 1];
-      if (last?.role === 'assistant') {
+      const last = assistant;
+      if (last.role === 'assistant') {
         last.type = 'ERROR';
         last.content = event.content || 'An error occurred';
       }
@@ -303,6 +321,7 @@ export class AiChatService {
   }
 
   destroy(): void {
+    this.conversationSequence++;
     this.cancelStreaming();
   }
 }
