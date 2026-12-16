@@ -261,6 +261,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.documentGeneration++;
     this.dragSubscription?.unsubscribe();
   }
 
@@ -277,7 +278,21 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  private documentGeneration = 0;
+
+  /** Captures the document and its panel lifetime, including A → B → A switches. */
+  private captureDocument(): () => boolean {
+    const id = this.documentId;
+    const generation = this.documentGeneration;
+    return () => this.documentId === id && this.documentGeneration === generation;
+  }
+
   private resetState() {
+    this.documentGeneration++;
+    this.lenientJsonRetried = false;
+    this.loading = false;
+    this.auditLoading = false;
+    this.savingKey = null;
     this.documentInfo = undefined;
     this.error = undefined;
     this.auditLogs = [];
@@ -297,6 +312,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadDocumentInfo() {
+    const isCurrent = this.captureDocument();
     if (!this.documentId) return;
 
     this.loading = true;
@@ -304,11 +320,13 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
 
     this.documentApi.getDocumentInfo(this.documentId, true).subscribe({
       next: (info) => {
+        if (!isCurrent()) return;
         this.documentInfo = info;
         this.buildMetadataEntries();
         this.loading = false;
       },
       error: (err) => {
+        if (!isCurrent()) return;
         this.error = 'metadataPanel.errorLoading';
         this.loading = false;
         this.snackBar.open(this.translate.instant(this.error), this.translate.instant('common.close'), { duration: 3000 });
@@ -426,6 +444,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   commitEdit(entry: MetadataEntry) {
+    const isCurrent = this.captureDocument();
     // A blur while the save is in flight (Ctrl+Enter then a click elsewhere) must not send it twice
     if (this.editingKey !== entry.key || this.savingKey) return;
     const key = this.draft.key.trim();
@@ -444,7 +463,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
     if ('error' in parsed) {
       if (this.lenientJsonPending(parsed.error)) {
         this.lenientJsonRetried = true;
-        loadLenientJson().then(() => { this.commitEdit(entry); this.lenientJsonRetried = false; });
+        loadLenientJson().then(() => { if (isCurrent()) { this.commitEdit(entry); this.lenientJsonRetried = false; } });
         return;
       }
       this.draft.error = 'metadataPanel.' + parsed.error;
@@ -462,6 +481,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
     const documentId = this.documentId;
     const oldRaw = entry.raw;
     const done = () => {
+      if (!isCurrent()) return;
       this.savingKey = null;
       this.cancelEdit();
       this.snackBar.open(this.translate.instant('metadataPanel.saveSuccess'), this.translate.instant('common.close'), { duration: 2000 });
@@ -472,7 +492,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
     // between leaves both keys on the document, never the value lost
     // The panel may show another document by the time a request answers: the server-side work
     // still completes, but the list and local metadata of the new document are left alone
-    const sameDocument = () => this.documentId === documentId;
+    const sameDocument = isCurrent;
     this.documentApi.updateDocumentMetadata(documentId, { [key]: saved }).subscribe({
       next: () => {
         if (sameDocument()) {
@@ -483,13 +503,14 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
           done();
           return;
         }
-        this.savingKey = key;
+        if (isCurrent()) this.savingKey = key;
         this.documentApi.deleteDocumentMetadata(documentId, [oldKey]).subscribe({
           next: () => {
             if (sameDocument()) delete this.documentInfo?.metadata?.[oldKey];
             done();
           },
           error: () => {
+            if (!isCurrent()) return;
             if (sameDocument()) {
               const at = this.metadataEntries.indexOf(entry);
               this.metadataEntries.splice(at + 1, 0, toMetadataEntry(oldKey, oldRaw));
@@ -502,6 +523,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
         });
       },
       error: () => {
+        if (!isCurrent()) return;
         this.savingKey = null;
         this.snackBar.open(this.translate.instant('metadataPanel.saveFailed'), this.translate.instant('common.close'), { duration: 3000 });
       }
@@ -516,6 +538,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   deleteEntry(entry: MetadataEntry) {
+    const isCurrent = this.captureDocument();
     if (!this.documentId || this.savingKey || this.isLocked(entry.key)) return;
     if (this.editingKey === entry.key) {
       this.cancelEdit();
@@ -524,6 +547,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
     this.savingKey = entry.key;
     this.documentApi.deleteDocumentMetadata(this.documentId, [entry.key]).subscribe({
       next: () => {
+        if (!isCurrent()) return;
         this.metadataEntries = this.metadataEntries.filter(e => e.key !== entry.key);
         if (this.documentInfo?.metadata) {
           delete this.documentInfo.metadata[entry.key];
@@ -533,6 +557,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
         this.metadataSaved.emit();
       },
       error: () => {
+        if (!isCurrent()) return;
         this.savingKey = null;
         this.snackBar.open(this.translate.instant('metadataPanel.saveFailed'), this.translate.instant('common.close'), { duration: 3000 });
       }
@@ -556,6 +581,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   commitAdd() {
+    const isCurrent = this.captureDocument();
     const key = this.draft.key.trim();
     const text = this.draft.text.trim();
     if (!key || !text || !this.documentId) return;
@@ -571,8 +597,8 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
         this.lenientJsonRetried = true;
         loadLenientJson().then(() => {
           // The add row may have been cancelled meanwhile (the draft then belongs to an inline edit)
-          if (this.addingEntry) this.commitAdd();
-          this.lenientJsonRetried = false;
+          if (isCurrent() && this.addingEntry) this.commitAdd();
+          if (isCurrent()) this.lenientJsonRetried = false;
         });
         return;
       }
@@ -585,6 +611,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
     this.savingKey = key;
     this.documentApi.updateDocumentMetadata(this.documentId, { [key]: value }).subscribe({
       next: () => {
+        if (!isCurrent()) return;
         this.metadataEntries.push(toMetadataEntry(key, value));
         this.syncLocalMetadata(key, value);
         this.savingKey = null;
@@ -593,6 +620,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
         this.metadataSaved.emit();
       },
       error: () => {
+        if (!isCurrent()) return;
         this.savingKey = null;
         this.snackBar.open(this.translate.instant('metadataPanel.saveFailed'), this.translate.instant('common.close'), { duration: 3000 });
       }
@@ -834,6 +862,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadAuditTrail() {
+    const isCurrent = this.captureDocument();
     if (!this.documentId) return;
 
     this.auditLoading = true;
@@ -841,11 +870,13 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
 
     this.documentApi.getAuditTrail(this.documentId, 'DESC').subscribe({
       next: (logs) => {
+        if (!isCurrent()) return;
         this.auditLogs = logs;
         this.auditLoading = false;
         this.loadVersions();
       },
       error: (err) => {
+        if (!isCurrent()) return;
         this.auditError = 'Failed to load audit history';
         this.auditLoading = false;
       }
@@ -858,6 +889,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
    * audit entries to versionIds so each entry gets its view/download/restore actions.
    */
   private loadVersions() {
+    const isCurrent = this.captureDocument();
     if (!this.versioningEnabled || !this.documentId || this.documentInfo?.type !== 'FILE') {
       this.versions = [];
       this.versionIdByLog.clear();
@@ -865,10 +897,12 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.documentVersionsService.listVersions(this.documentId).subscribe({
       next: (versions) => {
+        if (!isCurrent()) return;
         this.versions = versions;
         this.computeVersionMapping();
       },
       error: () => {
+        if (!isCurrent()) return;
         // Flag drift (backend versioning off → 409) or transient error: just no actions
         this.versions = [];
         this.versionIdByLog.clear();
