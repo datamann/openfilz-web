@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -13,11 +14,12 @@ describe('AiMaintenanceService', () => {
   let service: AiMaintenanceService;
   let http: HttpTestingController;
   let settings: { isAiActive: boolean; isAiInsightsActive: boolean };
-  let roles: { hasRole: jasmine.Spy };
+  let roles: { hasRole: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
+    TestBed.resetTestingModule();
     settings = { isAiActive: true, isAiInsightsActive: true };
-    roles = { hasRole: jasmine.createSpy('hasRole').and.returnValue(true) };
+    roles = { hasRole: vi.fn().mockReturnValue(true) };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(), provideHttpClientTesting(), AiMaintenanceService,
@@ -29,18 +31,18 @@ describe('AiMaintenanceService', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => { http.verify(); TestBed.resetTestingModule(); });
 
   it('is enabled only when AI is on and the user may write documents', () => {
-    expect(service.enabled).toBeTrue();
+    expect(service.enabled).toBe(true);
     expect(roles.hasRole).toHaveBeenCalledWith('CONTRIBUTOR');
-    roles.hasRole.and.returnValue(false);
-    expect(service.enabled).toBeFalse();
-    roles.hasRole.and.returnValue(true);
+    roles.hasRole.mockReturnValue(false);
+    expect(service.enabled).toBe(false);
+    roles.hasRole.mockReturnValue(true);
     settings.isAiActive = false;
-    expect(service.enabled).toBeFalse();
+    expect(service.enabled).toBe(false);
     settings.isAiInsightsActive = false;
-    expect(service.insightsAvailable).toBeFalse();
+    expect(service.insightsAvailable).toBe(false);
   });
 
   it('starts an embedding backfill with POST /ai/embeddings/backfill and follows it', () => {

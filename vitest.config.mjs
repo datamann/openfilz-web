@@ -22,12 +22,6 @@ export default {
     globals: true,
     environment: 'jsdom',
     include: ['src/**/*.spec.ts'],
-    // These specs do not pass yet and need their own fix: jasmine spies in a vitest
-    // spec, and a missing OIDC provider.
-    exclude: [
-      'src/app/services/ai-maintenance.service.spec.ts',
-      'src/app/pages/signatures/signatures.component.spec.ts'
-    ],
     setupFiles: ['src/test-setup.ts']
   }
 };

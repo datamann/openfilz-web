@@ -1,3 +1,4 @@
+import { RoleService } from '../../services/role.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -43,6 +44,7 @@ describe('SignaturesComponent', () => {
   const queryParams = new BehaviorSubject(convertToParamMap({}));
 
   beforeEach(() => {
+    TestBed.resetTestingModule();
     dialog = new FakeDialog();
     navigations.length = 0;
     queryParams.next(convertToParamMap({}));
@@ -50,6 +52,7 @@ describe('SignaturesComponent', () => {
       imports: [SignaturesComponent],
       providers: [
         provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), provideTranslateService(),
+        { provide: RoleService, useValue: { hasRole: () => true } },
         { provide: Router, useValue: { navigate: (...args: unknown[]) => { navigations.push(args); return Promise.resolve(true); } } },
         { provide: ActivatedRoute, useValue: { queryParamMap: queryParams } },
         // Feature on + requester role not required — the pre-toggle behaviour the spec pins.
@@ -61,16 +64,21 @@ describe('SignaturesComponent', () => {
     fixture = TestBed.createComponent(SignaturesComponent);
     component = fixture.componentInstance;
     http = TestBed.inject(HttpTestingController);
-    fixture.detectChanges();
+    render();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => { http.verify(); TestBed.resetTestingModule(); });
+
+  function render(): void {
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  }
 
   function flushInitialLoads(sent: SignatureEnvelopeDTO[] = [], toSign: SignatureEnvelopeDTO[] = [], templates: SignatureTemplateDTO[] = []): void {
     http.expectOne(r => r.url === `${API}/signatures` && !r.params.has('status')).flush(sent);
     http.expectOne(`${API}/signatures/to-sign`).flush(toSign);
     http.expectOne(`${API}/signature-templates`).flush(templates);
-    fixture.detectChanges();
+    render();
   }
 
   it('loads the three tabs on init', () => {
