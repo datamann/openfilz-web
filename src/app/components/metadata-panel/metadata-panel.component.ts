@@ -289,6 +289,7 @@ export class MetadataPanelComponent implements OnInit, OnChanges, OnDestroy {
 
   private resetState() {
     this.documentGeneration++;
+    this.lenientJsonRetried = false;
     this.loading = false;
     this.auditLoading = false;
     this.savingKey = null;
