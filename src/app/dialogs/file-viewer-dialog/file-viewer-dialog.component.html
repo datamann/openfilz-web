@@ -200,7 +200,8 @@
     <!-- HTML Preview (iframe) -->
     @if (viewerMode === 'text' && !error && isPreviewMode && previewFileType === 'html') {
     <div class="preview-viewer">
-      <iframe class="html-preview-iframe" [srcdoc]="htmlPreviewSrcdoc" sandbox="allow-scripts allow-same-origin"></iframe>
+      <iframe class="html-preview-iframe" [srcdoc]="htmlPreviewSrcdoc" sandbox=""
+        [title]="data.fileName"></iframe>
     </div>
     }
 
