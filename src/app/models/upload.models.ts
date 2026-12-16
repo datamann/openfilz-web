@@ -35,6 +35,9 @@ export interface UploadProgress {
   parentFolderId?: string;
   /** Metadata to attach to the document */
   metadata?: { [key: string]: any };
+  /** Original finalize choices, retained when resuming after a restart. */
+  allowDuplicateFileNames?: boolean;
+  autoFile?: boolean;
   /** Start time of the upload */
   startTime?: Date;
   /** Document ID after finalization */
@@ -125,3 +128,12 @@ export const TUS_THRESHOLD_BYTES = 50 * 1024 * 1024; // 50MB
  * Default: 50MB (safely under Cloudflare's 100MB limit).
  */
 export const DEFAULT_TUS_CHUNK_SIZE = 50 * 1024 * 1024; // 50MB
+
+/** Versioned recovery record. Missing version/choices are legacy records. */
+export interface PersistedTusUpload extends Pick<TusUploadOptions, 'parentFolderId' | 'metadata' | 'allowDuplicateFileNames' | 'autoFile'> {
+  version?: 1;
+  filename: string;
+  fileSize: number;
+  startTime: string;
+  uploadUrl?: string;
+}

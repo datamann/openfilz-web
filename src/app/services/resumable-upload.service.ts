@@ -5,6 +5,7 @@ import { catchError, map, tap } from 'rxjs/operators';
 import * as tus from 'tus-js-client';
 import {
   UploadProgress,
+  PersistedTusUpload,
   TusUploadOptions,
   TusConfig,
   TusFinalizeRequest,
@@ -302,7 +303,8 @@ export class ResumableUploadService {
             file,
             parentFolderId: progress.parentFolderId,
             metadata: progress.metadata,
-            allowDuplicateFileNames: false
+            allowDuplicateFileNames: progress.allowDuplicateFileNames ?? false,
+            autoFile: progress.autoFile
           };
 
           this.finalizeUpload(progress, options).subscribe({
@@ -588,6 +590,9 @@ export class ResumableUploadService {
     try {
       const persisted = this.getPersistedUploads();
       persisted[uploadId] = {
+        version: 1,
+        allowDuplicateFileNames: options.allowDuplicateFileNames,
+        autoFile: options.autoFile,
         filename: options.file.name,
         fileSize: options.file.size,
         parentFolderId: options.parentFolderId,
@@ -631,7 +636,7 @@ export class ResumableUploadService {
   /**
    * Get all persisted upload info.
    */
-  private getPersistedUploads(): { [key: string]: any } {
+  private getPersistedUploads(): Record<string, PersistedTusUpload> {
     try {
       const data = localStorage.getItem('tus-uploads');
       return data ? JSON.parse(data) : {};
@@ -649,7 +654,7 @@ export class ResumableUploadService {
     const persisted = this.getPersistedUploads();
     const uploads: UploadProgress[] = [];
 
-    for (const [uploadId, info] of Object.entries(persisted) as [string, any][]) {
+    for (const [uploadId, info] of Object.entries(persisted)) {
       uploads.push({
         uploadId,
         filename: info.filename,
@@ -659,6 +664,8 @@ export class ResumableUploadService {
         status: 'paused', // Mark as paused until user resumes
         parentFolderId: info.parentFolderId,
         metadata: info.metadata,
+        allowDuplicateFileNames: info.allowDuplicateFileNames,
+        autoFile: info.autoFile,
         startTime: new Date(info.startTime),
         uploadUrl: info.uploadUrl || undefined
       });
