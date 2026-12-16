@@ -194,3 +194,7 @@ OpenFilz Web is dual-licensed:
 - **AGPL-3.0** (GNU Affero General Public License v3) - See [LICENSE](LICENSE). This is a copyleft license: if you modify OpenFilz Web and make it available over a network, you must release your modifications under the same license.
 
 - **Commercial License** - For businesses that cannot comply with the AGPL-3.0 copyleft requirements, a commercial license is available. Contact [license@openfilz.com](mailto:license@openfilz.com) or visit [openfilz.com/enterprise](https://openfilz.com/enterprise) for details.
+
+## Deploy to Dokploy
+
+Use [the Dokploy Compose setup](deploy/dokploy/README.md) to build this frontend from Git and connect it to an existing OpenFilz API and Keycloak realm.

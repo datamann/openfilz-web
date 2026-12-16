@@ -1,0 +1,15 @@
+# This ignore file applies only to Dockerfile.dokploy.
+# The release Dockerfile still needs its prebuilt dist/ directory.
+.git
+.github
+node_modules
+dist
+.angular
+.env
+.env.*
+**/.env
+**/.env.*
+.DS_Store
+**/.DS_Store
+coverage
+*.log

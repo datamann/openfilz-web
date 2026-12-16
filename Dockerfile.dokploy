@@ -1,0 +1,30 @@
+# syntax=docker/dockerfile:1
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci --no-audit --no-fund
+COPY angular.json tsconfig.json tsconfig.app.json ./
+COPY src/ ./src/
+# Define every runtime key so ngx-env rewrites each import.meta.env access.
+# Deployment values are supplied at container startup, never as build secrets.
+ENV NG_APP_API_URL=https://api.invalid/api/v1 \
+    NG_APP_GRAPHQL_URL=https://api.invalid/graphql/v1 \
+    NG_APP_AUTHENTICATION_AUTHORITY=https://auth.invalid/realms/openfilz \
+    NG_APP_AUTHENTICATION_CLIENT_ID=openfilz-web \
+    NG_APP_AUTHENTICATION_ENABLED=true \
+    NG_APP_ONLYOFFICE_ENABLED=false \
+    NG_APP_ONLYOFFICE_MAX_FILE_SIZE=30 \
+    NG_APP_ROLE_TOKEN_LOOKUP=REALM_ACCESS \
+    NG_APP_ROOT_GROUP=OPENFILZ \
+    NG_APP_STORAGE_MINIO_VERSIONING_ENABLED=false
+RUN npm run build -- --configuration production
+
+FROM nginx/nginx-unprivileged:1.30-alpine AS runtime
+COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=build --chown=nginx:nginx /app/dist/openfilz-ui/browser/ /usr/share/nginx/html/
+COPY --chmod=755 docker-entrypoint.d/25-openfilz-ngx-env.sh /docker-entrypoint.d/25-openfilz-ngx-env.sh
+USER nginx
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD wget -q -O /dev/null http://127.0.0.1:8080/ngx-env.js || exit 1
+CMD ["nginx", "-g", "daemon off;"]
