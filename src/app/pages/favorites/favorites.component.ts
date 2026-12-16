@@ -45,6 +45,7 @@ import { UserPreferencesService } from '../../services/user-preferences.service'
 export class FavoritesComponent extends FileOperationsComponent implements OnInit {
 
   currentFilters?: SearchFilters;
+  private requestSequence = 0;
 
   private route = inject(ActivatedRoute);
   private searchService = inject(SearchService);
@@ -59,6 +60,7 @@ export class FavoritesComponent extends FileOperationsComponent implements OnIni
   override ngOnInit() {
     this.searchService.filters$.subscribe((filters: SearchFilters | undefined) => {
       this.currentFilters = filters;
+      this.pageIndex = 0;
       this.loadFavorites();
     });
   }
@@ -74,14 +76,16 @@ export class FavoritesComponent extends FileOperationsComponent implements OnIni
 
 
   loadFavorites() {
+    const sequence = ++this.requestSequence;
     this.loading = true;
     this.documentApi.listFavoritesAndCount(this.pageIndex + 1, this.pageSize, this.currentFilters, this.sortBy, this.sortOrder).subscribe({
       next: (listAndCount: ListFolderAndCountResponse) => {
+        if (sequence !== this.requestSequence) return;
         this.totalItems = listAndCount.count;
-        this.pageIndex = 0;
         this.populateFolderContents(listAndCount.listFolder);
       },
       error: (error) => {
+        if (sequence !== this.requestSequence) return;
         this.snackBar.open(this.translate.instant('favorites.loadError'), this.translate.instant('common.close'), { duration: 3000 });
         this.loading = false;
       }
