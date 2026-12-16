@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewInit, SecurityContext } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -779,9 +779,9 @@ export class FileViewerDialogComponent implements OnInit, AfterViewInit, OnDestr
     const arrayBuffer = await this.fileBlob.arrayBuffer();
     const result = await mammoth.convertToHtml({ arrayBuffer });
 
-    this.officeContent = this.sanitizer.bypassSecurityTrustHtml(
+    this.officeContent = this.sanitizer.sanitize(SecurityContext.HTML,
       `<div class="docx-content">${result.value}</div>`
-    );
+    ) ?? '';
     this.loading = false;
   }
 
@@ -796,12 +796,14 @@ export class FileViewerDialogComponent implements OnInit, AfterViewInit, OnDestr
     workbook.SheetNames.forEach((sheetName) => {
       const worksheet = workbook.Sheets[sheetName];
       const html = XLSX.utils.sheet_to_html(worksheet);
-      htmlContent += `<h3>${sheetName}</h3>${html}`;
+      const heading = document.createElement('h3');
+      heading.textContent = sheetName;
+      htmlContent += heading.outerHTML + html;
     });
 
-    this.officeContent = this.sanitizer.bypassSecurityTrustHtml(
+    this.officeContent = this.sanitizer.sanitize(SecurityContext.HTML,
       `<div class="xlsx-content">${htmlContent}</div>`
-    );
+    ) ?? '';
     this.loading = false;
   }
 
@@ -956,7 +958,7 @@ export class FileViewerDialogComponent implements OnInit, AfterViewInit, OnDestr
         return `<a href="${href}" title="${title || ''}" target="_blank" rel="noopener noreferrer">${text}</a>`;
       };
       const html = marked.parse(content, { renderer }) as string;
-      this.renderedPreviewContent = this.sanitizer.bypassSecurityTrustHtml(html);
+      this.renderedPreviewContent = this.sanitizer.sanitize(SecurityContext.HTML, html) ?? '';
     }
   }
 
