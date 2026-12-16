@@ -109,6 +109,7 @@ export class RecycleBinComponent implements OnInit {
         // Navigate back to recycle bin root
         this.breadcrumbTrail = [];
         this.currentFolder = undefined;
+        this.pageIndex = 0;
         this.loadDeletedItems();
       } else {
         // Navigate to specific folder in breadcrumb trail
@@ -116,6 +117,7 @@ export class RecycleBinComponent implements OnInit {
         if (index !== -1) {
           // Remove all folders after this one in the trail
           this.breadcrumbTrail = this.breadcrumbTrail.slice(0, index + 1);
+          this.pageIndex = 0;
           this.currentFolder = this.breadcrumbTrail[index];
           this.loadFolder(this.currentFolder);
         }
@@ -147,15 +149,10 @@ export class RecycleBinComponent implements OnInit {
     // Otherwise, load root recycle bin items
     this.documentApi.listDeletedItems().subscribe({
       next: (deletedItems: ElementInfo[]) => {
-        this.items = deletedItems.map(item => ({
-          ...item,
-          selected: false,
-          favorite: false, // Items in recycle bin don't show favorite status
-          icon: this.fileIconService.getFileIcon(item.name, item.type)
-        }));
-        this.totalItems = this.items.length;
-        this.resetSelectionMode();
-        this.loading = false;
+        this.totalItems = deletedItems.length;
+        this.pageIndex = Math.min(this.pageIndex, Math.max(0, Math.ceil(this.totalItems / this.pageSize) - 1));
+        const start = this.pageIndex * this.pageSize;
+        this.populateFolderContents(deletedItems.slice(start, start + this.pageSize).map(item => ({ ...item, favorite: false })));
         this.updateBreadcrumbs();
       },
       error: (error: any) => {
@@ -178,13 +175,18 @@ export class RecycleBinComponent implements OnInit {
 
   loadFolder(folder: FileItem) {
     this.loading = true;
+    if (folder.id !== this.currentFolder?.id) this.pageIndex = 0;
     this.currentFolder = folder;
 
-    // Load the folder's contents (max page size is 100)
-    this.documentApi.listDeletedFolderAndCount(folder.id, 1, 100).subscribe({
+    this.documentApi.listDeletedFolderAndCount(folder.id, this.pageIndex + 1, this.pageSize).subscribe({
       next: (listAndCount: ListFolderAndCountResponse) => {
         this.totalItems = listAndCount.count;
-        this.pageIndex = 0;
+        const lastPage = Math.max(0, Math.ceil(this.totalItems / this.pageSize) - 1);
+        if (this.pageIndex > lastPage) {
+          this.pageIndex = lastPage;
+          this.loadFolder(folder);
+          return;
+        }
         this.populateFolderContents(listAndCount.listFolder);
       },
       error: (error: any) => {
@@ -200,6 +202,7 @@ export class RecycleBinComponent implements OnInit {
   }
 
   navigateToHome() {
+    this.pageIndex = 0;
     this.breadcrumbTrail = [];
     this.currentFolder = undefined;
     this.loadDeletedItems();
@@ -210,6 +213,7 @@ export class RecycleBinComponent implements OnInit {
       // Navigate to parent folder (second to last in trail)
       this.breadcrumbTrail.pop(); // Remove current folder
       const parentFolder = this.breadcrumbTrail[this.breadcrumbTrail.length - 1];
+      this.pageIndex = 0;
       this.currentFolder = parentFolder;
       this.loadDeletedItems();
     } else if (this.breadcrumbTrail.length === 1) {
@@ -223,18 +227,23 @@ export class RecycleBinComponent implements OnInit {
   }
 
   onPreviousPage() {
-    // Recycle bin doesn't have server-side pagination
-    // This could be implemented with client-side pagination if needed
+    if (this.pageIndex > 0) {
+      this.pageIndex--;
+      this.loadDeletedItems();
+    }
   }
 
   onNextPage() {
-    // Recycle bin doesn't have server-side pagination
-    // This could be implemented with client-side pagination if needed
+    if ((this.pageIndex + 1) * this.pageSize < this.totalItems) {
+      this.pageIndex++;
+      this.loadDeletedItems();
+    }
   }
 
   onPageSizeChange(newPageSize: number) {
     this.pageSize = newPageSize;
-    // Could implement client-side pagination if needed
+    this.pageIndex = 0;
+    this.loadDeletedItems();
   }
 
   onItemClick(item: FileItem) {
@@ -392,8 +401,7 @@ export class RecycleBinComponent implements OnInit {
     this.documentApi.restoreItems({ documentIds }).subscribe({
       next: () => {
         this.snackBar.open(this.translate.instant('recycleBin.restoreSuccess', { count: selectedItems.length }), this.translate.instant('common.close'), { duration: 3000 });
-        this.items = this.items.filter(item => !item.selected);
-        this.totalItems = this.items.length;
+        this.loadDeletedItems();
       },
       error: (error: any) => {
         console.error('Error restoring items:', error);
@@ -435,8 +443,7 @@ export class RecycleBinComponent implements OnInit {
       this.documentApi.permanentlyDeleteItems({ documentIds }).subscribe({
         next: () => {
           this.snackBar.open(this.translate.instant('recycleBin.deleteSuccess', { count: selectedItems.length }), this.translate.instant('common.close'), { duration: 3000 });
-          this.items = this.items.filter(item => !item.selected);
-          this.totalItems = this.items.length;
+          this.loadDeletedItems();
         },
         error: (error: any) => {
           console.error('Error permanently deleting items:', error);
@@ -545,7 +552,7 @@ export class RecycleBinComponent implements OnInit {
       this.documentApi.permanentlyDeleteItems({ documentIds: [item.id] }).subscribe({
         next: () => {
           this.snackBar.open(this.translate.instant('recycleBin.deleteSuccessSingle', { name: item.name }), this.translate.instant('common.close'), { duration: 3000 });
-          this.items = this.items.filter(i => i.id !== item.id);
+          this.loadDeletedItems();
         },
         error: (error: any) => {
           console.error('Error permanently deleting item:', error);
@@ -560,7 +567,7 @@ export class RecycleBinComponent implements OnInit {
     this.documentApi.restoreItems({ documentIds: [item.id] }).subscribe({
       next: () => {
         this.snackBar.open(this.translate.instant('recycleBin.restoreSuccessSingle', { name: item.name }), this.translate.instant('common.close'), { duration: 2000 });
-        this.items = this.items.filter(i => i.id !== item.id);
+        this.loadDeletedItems();
       },
       error: (error: any) => {
         console.error('Error restoring item:', error);
