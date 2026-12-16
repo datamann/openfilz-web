@@ -691,9 +691,11 @@ export class ResumableUploadService {
           : 0;
         this.updateUploadProgress(progress);
       },
-      error: () => {
-        // Upload not found on server — remove stale entry
-        this.removeUpload(progress.uploadId);
+      error: (error) => {
+        // Offline, expired auth and server failures do not mean the upload is gone.
+        if (error.status === 404 || error.status === 410) {
+          this.removeUpload(progress.uploadId);
+        }
       }
     });
   }
