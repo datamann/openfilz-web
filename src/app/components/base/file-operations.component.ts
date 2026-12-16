@@ -84,9 +84,10 @@ export abstract class FileOperationsComponent implements OnInit {
   protected aiOrganizeAccess = inject(AiOrganizeAccessService);
   protected aiNoModel = inject(AiNoModelService);
   protected smartFiling = inject(SmartFilingService);
-  private destroyRef = inject(DestroyRef);
+  protected readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    this.destroyRef.onDestroy(() => clearTimeout(this.clickTimeout));
     const prefs = this.userPreferencesService.getPreferences();
     this.pageSize = prefs.pageSize;
     this.sortBy = prefs.sortBy;
@@ -113,7 +114,7 @@ export abstract class FileOperationsComponent implements OnInit {
 
   ngOnInit(): void {
     // Subscribe to preferences changes to keep UI in sync
-    this.userPreferencesService.preferences$.subscribe(prefs => {
+    this.userPreferencesService.preferences$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(prefs => {
       let needsReload = false;
       if (this.pageSize !== prefs.pageSize) {
         this.pageSize = prefs.pageSize;
@@ -133,7 +134,7 @@ export abstract class FileOperationsComponent implements OnInit {
 
     // A PDF tool run from inside the file viewer creates/replaces documents without this
     // listing ever seeing a dialog result — refresh on its notification instead.
-    this.pdfTools.documentsChanged$.subscribe(() => this.reloadData());
+    this.pdfTools.documentsChanged$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.reloadData());
   }
 
   @HostListener('document:keydown', ['$event'])
