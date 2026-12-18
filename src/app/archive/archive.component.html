@@ -10,6 +10,7 @@
 <main id="documents">
   <h1>Dokumentarkiv</h1>
   <p class="intro">Dokumenter du har tilgang til gjennom Protokollflyt.</p>
+  @if (selectedMeeting()) { <p class="intro">Viser dokumenter fra møtet du åpnet i Protokollflyt. <button type="button" (click)="showWholeArchive()" [disabled]="busy()">Vis hele arkivet</button></p> }
   @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
   @if (notice()) { <p role="status" class="notice">{{ notice() }}</p> }
   @if (!stopped() && session()) {

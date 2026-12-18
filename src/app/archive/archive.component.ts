@@ -24,14 +24,18 @@ export class ArchiveComponent implements OnInit, OnDestroy {
   readonly total = signal<number | null>(null);
   readonly hasMore = signal(false);
   readonly page = signal(0);
+  readonly selectedMeeting = signal<string | null>(null);
   query = '';
   meeting = '';
   private activeQuery = '';
 
   async ngOnInit(): Promise<void> {
     try {
-      this.session.set(await this.client.initialize());
+      const session = await this.client.initialize();
+      this.session.set(session);
+      this.selectedMeeting.set(session.selectedMeetingId ?? null);
       this.context.set(await (await this.client.request('/context')).json() as ArchiveContext);
+      if (this.context()?.uploader && this.context()?.uploadMeetings.some(choice => choice.id === session.selectedMeetingId)) this.meeting = session.selectedMeetingId!;
       await this.load();
     } catch (error) { this.failed(error); }
   }
@@ -39,27 +43,29 @@ export class ArchiveComponent implements OnInit, OnDestroy {
   private failed(error: unknown): void {
     if (this.stopped() && !(error instanceof ArchiveSessionError)) return;
     if (error instanceof ArchiveSessionError) {
-      this.generation++; this.files.set([]); this.session.set(null); this.context.set(null); this.total.set(null); this.stopped.set(true);
+      this.generation++; this.selectedMeeting.set(null); this.meeting = ''; this.files.set([]); this.session.set(null); this.context.set(null); this.total.set(null); this.stopped.set(true);
     }
     this.error.set(error instanceof Error ? error.message : 'Kunne ikke hente dokumenter.');
   }
   async search(): Promise<void> { this.activeQuery = this.query.trim(); this.page.set(0); await this.load(); }
   async load(): Promise<void> {
     const generation = ++this.generation;
+    const meetingFilter = this.selectedMeeting() ? `&meetingId=${encodeURIComponent(this.selectedMeeting()!)}` : '';
     this.busy.set(true); this.error.set(''); this.notice.set('');
     try {
       if (this.activeQuery) {
-        const result = await (await this.client.request(`/search?q=${encodeURIComponent(this.activeQuery)}&page=${this.page()}&size=20`)).json() as SearchResults;
+        const result = await (await this.client.request(`/search?q=${encodeURIComponent(this.activeQuery)}&page=${this.page()}&size=20${meetingFilter}`)).json() as SearchResults;
         if (generation !== this.generation) return;
         this.files.set(result.documents); this.total.set(result.total); this.hasMore.set((this.page()+1)*20 < result.total);
       } else {
-        const result = await (await this.client.request(`/documents?page=${this.page()}&size=20`)).json() as FilePage;
+        const result = await (await this.client.request(`/documents?page=${this.page()}&size=20${meetingFilter}`)).json() as FilePage;
         if (generation !== this.generation) return;
         this.total.set(null); this.files.set(result.documents); this.hasMore.set(result.hasMore);
       }
     } catch (error) { if (generation === this.generation) this.failed(error); }
     finally { if (generation === this.generation || this.stopped()) this.busy.set(false); }
   }
+  async showWholeArchive(): Promise<void> { this.selectedMeeting.set(null); this.page.set(0); await this.load(); }
   async changePage(delta: number): Promise<void> { this.page.update(value => Math.max(0, value + delta)); await this.load(); }
   async download(file: ArchiveFile): Promise<void> {
     this.error.set('');

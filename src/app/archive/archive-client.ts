@@ -6,6 +6,7 @@ export interface ArchiveSession {
   readonly roles: readonly string[];
   readonly csrfHeader: string;
   readonly csrfToken: string;
+  readonly selectedMeetingId?: string | null;
 }
 export interface MeetingChoice { readonly id: string; readonly title: string; readonly date: string; }
 export interface ArchiveContext { readonly uploader: boolean; readonly uploadMeetings: readonly MeetingChoice[]; }
