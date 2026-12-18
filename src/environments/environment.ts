@@ -1,6 +1,7 @@
 import { parseRoleTokenLookup, parseRootGroup } from '../app/utils/token-roles';
 
 export const environment = {
+    archive: { enabled: import.meta.env['NG_APP_ARCHIVE_ENABLED'] === 'true' },
     apiURL: import.meta.env['NG_APP_API_URL'],
     graphQlURL: import.meta.env['NG_APP_GRAPHQL_URL'],
     authentication: {

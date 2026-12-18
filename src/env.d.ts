@@ -1,6 +1,7 @@
 // Define the type of the environment variables.
 declare interface Env {
   readonly NODE_ENV: string;
+  readonly NG_APP_ARCHIVE_ENABLED: string;
   readonly NG_APP_API_URL: string;
   readonly NG_APP_GRAPHQL_URL: string;
   readonly NG_APP_AUTHENTICATION_AUTHORITY: string;
