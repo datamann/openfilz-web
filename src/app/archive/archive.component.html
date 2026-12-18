@@ -1,0 +1,54 @@
+<a class="skip" href="#documents">Hopp til dokumenter</a>
+<header>
+  <strong class="brand">OPENFILZ</strong>
+  @if (session(); as user) {
+    <span class="workspace">{{ user.workspaceName }}</span>
+    <span class="account">{{ user.displayName }}</span>
+    <button type="button" (click)="logout()">Logg ut</button>
+  }
+</header>
+<main id="documents">
+  <h1>Dokumentarkiv</h1>
+  <p class="intro">Dokumenter du har tilgang til gjennom Protokollflyt.</p>
+  @if (selectedMeeting()) { <p class="intro">Viser dokumenter fra møtet du åpnet i Protokollflyt. <button type="button" (click)="showWholeArchive()" [disabled]="busy()">Vis hele arkivet</button></p> }
+  @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+  @if (notice()) { <p role="status" class="notice">{{ notice() }}</p> }
+  @if (!stopped() && session()) {
+    <form class="search" (ngSubmit)="search()">
+      <label for="archive-search">Søk i filnavn og dokumentinnhold</label>
+      <div class="controls"><input id="archive-search" name="query" [(ngModel)]="query" type="search" maxlength="500" placeholder="Søk etter dokumenter" />
+      <button type="submit" [disabled]="busy()">Søk</button></div>
+    </form>
+    @if (context()?.uploader) {
+      <section class="upload" aria-labelledby="upload-heading">
+        <h2 id="upload-heading">Last opp møtevedlegg</h2>
+        <label for="archive-meeting">Velg møte</label>
+        <select id="archive-meeting" [(ngModel)]="meeting" [disabled]="busy()">
+          <option value="">Velg et møte</option>
+          @for (choice of context()?.uploadMeetings; track choice.id) { <option [value]="choice.id">{{ choice.title }} · {{ choice.date }}</option> }
+        </select>
+        <label for="archive-upload">Velg dokument</label>
+        <input id="archive-upload" type="file" [disabled]="!meeting || busy()" (change)="upload($event)" />
+        <p>Opplastinger lagres som vedlegg til møtet. Godkjente protokoller og signerte kopier arkiveres fra Protokollflyt.</p>
+      </section>
+    }
+    <section class="results" [attr.aria-busy]="busy()" aria-labelledby="results-heading">
+      <div class="results-heading"><h2 id="results-heading">Dokumenter</h2><span aria-live="polite">{{ busy() ? 'Henter dokumenter …' : total() === null ? files().length + ' dokumenter på denne siden' : total() + ' treff' }}</span></div>
+      @if (!busy() && !files().length && !error()) { <p class="empty">Ingen dokumenter å vise.</p> }
+      <ul>
+        @for (file of files(); track file.id) {
+          <li><div><h3>{{ file.name }}</h3>
+            <span class="kind">{{ file.kind === 'APPROVED_PROTOCOL' ? 'Godkjent protokoll' : file.kind === 'SIGNED_COPY' ? 'Signert kopi' : 'Møtevedlegg' }}</span>
+            @if (file.size !== undefined) { <span> · {{ file.size / 1024 | number:'1.0-0' }} kB</span> }
+            @if (file.excerpt) { <p class="excerpt">{{ file.excerpt }}</p> }
+          </div><button type="button" (click)="download(file)" [disabled]="busy()" [attr.aria-label]="'Last ned ' + file.name">Last ned</button></li>
+        }
+      </ul>
+      <nav aria-label="Dokumentsider">
+        <button type="button" (click)="changePage(-1)" [disabled]="busy() || page() === 0">Forrige</button>
+        <span>Side {{ page() + 1 }}</span>
+        <button type="button" (click)="changePage(1)" [disabled]="busy() || !hasMore()">Neste</button>
+      </nav>
+    </section>
+  }
+</main>
