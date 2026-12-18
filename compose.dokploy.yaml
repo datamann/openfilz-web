@@ -1,0 +1,23 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dokploy
+    restart: unless-stopped
+    expose:
+      - "8080"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      NG_APP_API_URL: ${OPENFILZ_API_URL:?Set the public API URL including /api/v1}
+      NG_APP_GRAPHQL_URL: ${OPENFILZ_GRAPHQL_URL:?Set the public GraphQL URL including /graphql/v1}
+      NG_APP_AUTHENTICATION_AUTHORITY: ${KEYCLOAK_AUTHORITY:?Set the public Keycloak realm URL}
+      NG_APP_AUTHENTICATION_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-openfilz-web}
+      NG_APP_AUTHENTICATION_ENABLED: "true"
+      NG_APP_ONLYOFFICE_ENABLED: ${OPENFILZ_ONLYOFFICE_ENABLED:-false}
+      NG_APP_ONLYOFFICE_MAX_FILE_SIZE: ${OPENFILZ_ONLYOFFICE_MAX_FILE_SIZE:-30}
+      NG_APP_ROLE_TOKEN_LOOKUP: ${OPENFILZ_ROLE_TOKEN_LOOKUP:-REALM_ACCESS}
+      NG_APP_ROOT_GROUP: ${OPENFILZ_ROOT_GROUP:-OPENFILZ}
+      NG_APP_STORAGE_MINIO_VERSIONING_ENABLED: ${OPENFILZ_VERSIONING_ENABLED:-false}
