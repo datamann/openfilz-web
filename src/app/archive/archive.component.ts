@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
-import { ArchiveClient, ArchiveSessionError, type ArchiveContext, type ArchiveFile, type ArchiveSession, type SearchResults } from './archive-client';
+import { ArchiveClient, ArchiveSessionError, type FilePage, type ArchiveContext, type ArchiveFile, type ArchiveSession, type SearchResults } from './archive-client';
 
 @Component({
   selector: 'app-root',
@@ -22,6 +22,7 @@ export class ArchiveComponent implements OnInit, OnDestroy {
   readonly stopped = signal(false);
   readonly notice = signal('');
   readonly total = signal<number | null>(null);
+  readonly hasMore = signal(false);
   readonly page = signal(0);
   query = '';
   meeting = '';
@@ -36,6 +37,7 @@ export class ArchiveComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void { this.client.invalidate(); }
   private failed(error: unknown): void {
+    if (this.stopped() && !(error instanceof ArchiveSessionError)) return;
     if (error instanceof ArchiveSessionError) {
       this.generation++; this.files.set([]); this.session.set(null); this.context.set(null); this.total.set(null); this.stopped.set(true);
     }
@@ -49,11 +51,11 @@ export class ArchiveComponent implements OnInit, OnDestroy {
       if (this.activeQuery) {
         const result = await (await this.client.request(`/search?q=${encodeURIComponent(this.activeQuery)}&page=${this.page()}&size=20`)).json() as SearchResults;
         if (generation !== this.generation) return;
-        this.files.set(result.documents); this.total.set(result.total);
+        this.files.set(result.documents); this.total.set(result.total); this.hasMore.set((this.page()+1)*20 < result.total);
       } else {
-        const files = await (await this.client.request('/documents')).json() as readonly ArchiveFile[];
+        const result = await (await this.client.request(`/documents?page=${this.page()}&size=20`)).json() as FilePage;
         if (generation !== this.generation) return;
-        this.total.set(files.length); this.files.set(files.slice(this.page() * 20, (this.page() + 1) * 20));
+        this.total.set(null); this.files.set(result.documents); this.hasMore.set(result.hasMore);
       }
     } catch (error) { if (generation === this.generation) this.failed(error); }
     finally { if (generation === this.generation || this.stopped()) this.busy.set(false); }

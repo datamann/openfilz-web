@@ -17,6 +17,7 @@ export interface ArchiveFile {
   readonly size?: number;
   readonly excerpt?: string;
 }
+export interface FilePage { readonly documents: readonly ArchiveFile[]; readonly hasMore: boolean; }
 export interface SearchResults { readonly total: number; readonly documents: readonly ArchiveFile[]; }
 export class ArchiveSessionError extends Error { }
 

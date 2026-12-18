@@ -32,7 +32,7 @@
       </section>
     }
     <section class="results" [attr.aria-busy]="busy()" aria-labelledby="results-heading">
-      <div class="results-heading"><h2 id="results-heading">Dokumenter</h2><span aria-live="polite">{{ busy() ? 'Henter dokumenter …' : (total() ?? 0) + ' treff' }}</span></div>
+      <div class="results-heading"><h2 id="results-heading">Dokumenter</h2><span aria-live="polite">{{ busy() ? 'Henter dokumenter …' : total() === null ? files().length + ' dokumenter på denne siden' : total() + ' treff' }}</span></div>
       @if (!busy() && !files().length && !error()) { <p class="empty">Ingen dokumenter å vise.</p> }
       <ul>
         @for (file of files(); track file.id) {
@@ -46,7 +46,7 @@
       <nav aria-label="Dokumentsider">
         <button type="button" (click)="changePage(-1)" [disabled]="busy() || page() === 0">Forrige</button>
         <span>Side {{ page() + 1 }}</span>
-        <button type="button" (click)="changePage(1)" [disabled]="busy() || (page() + 1) * 20 >= (total() ?? 0)">Neste</button>
+        <button type="button" (click)="changePage(1)" [disabled]="busy() || !hasMore()">Neste</button>
       </nav>
     </section>
   }

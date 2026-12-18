@@ -15,7 +15,7 @@ describe('archive document GUI', () => {
   });
   it('shows the selected party, hides upload controls for readers and renders excerpts as text', async () => {
     vi.spyOn(ArchiveClient.prototype, 'request').mockResolvedValueOnce(response({ uploader: false, uploadMeetings: [] }))
-      .mockResolvedValueOnce(response([{ id: 'file', name: 'Annual.pdf', kind: 'APPROVED_PROTOCOL', excerpt: '<img src=x onerror=alert(1)>' }]));
+      .mockResolvedValueOnce(response({ documents: [{ id: 'file', name: 'Annual.pdf', kind: 'APPROVED_PROTOCOL', excerpt: '<img src=x onerror=alert(1)>' }], hasMore: false }));
     const fixture = TestBed.createComponent(ArchiveComponent);
     fixture.detectChanges(); await vi.waitFor(() => expect(fixture.componentInstance.files()).toHaveLength(1)); fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
@@ -26,7 +26,7 @@ describe('archive document GUI', () => {
   });
   it('clears visible documents and upload controls after a context mismatch', async () => {
     const request = vi.spyOn(ArchiveClient.prototype, 'request').mockResolvedValueOnce(response({ uploader: true, uploadMeetings: [{ id: 'meeting', title: 'Board', date: '2026-12-18' }] }))
-      .mockResolvedValueOnce(response([{ id: 'file', name: 'Private.pdf', kind: 'MEETING_ATTACHMENT' }]));
+      .mockResolvedValueOnce(response({ documents: [{ id: 'file', name: 'Private.pdf', kind: 'MEETING_ATTACHMENT' }], hasMore: false }));
     const fixture = TestBed.createComponent(ArchiveComponent);
     fixture.detectChanges(); await vi.waitFor(() => expect(fixture.componentInstance.files()).toHaveLength(1)); fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Private.pdf');

@@ -26,10 +26,9 @@ indexing may take time. Unsupported classic functions (global dashboards,
 suggestions, sharing, editing, workflows and public links) are absent from this
 mode. The backend remains responsible for every authorization decision.
 
-Current limits: listing fetches the authorized catalog before paging locally;
-search pages on the server. Downloads use a browser Blob. Set appropriate file
-quotas for the pilot; large-file streaming downloads and catalog pagination can
-be introduced without exposing legacy endpoints.
+Listing and search page on the server. Current limit: downloads use a browser Blob.
+Set appropriate file quotas for the pilot; large-file streaming downloads can be
+introduced without exposing legacy endpoints.
 
 Validation: both bootstraps compile in the production build; seven Vitest tests
 cover per-tab context/CSRF, no browser tokens, stale-context invalidation, restricted
