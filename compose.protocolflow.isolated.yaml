@@ -1,0 +1,32 @@
+# Opt-in isolated deployment; follow deploy/dokploy-openfile/ISOLATION.md in protocolflow first.
+services:
+  archive-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dokploy
+      args:
+        BUILD_CONFIGURATION: archive
+    restart: unless-stopped
+    expose:
+    - '8080'
+    environment:
+      NG_APP_ARCHIVE_ENABLED: 'true'
+      NG_APP_AUTHENTICATION_ENABLED: 'false'
+    networks:
+      web:
+        aliases:
+        - openfile-archive-web
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+networks:
+  web:
+    external: true
+    name: protocolflow-web
