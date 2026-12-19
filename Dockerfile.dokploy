@@ -7,7 +7,8 @@ COPY angular.json tsconfig.json tsconfig.app.json ./
 COPY src/ ./src/
 # Define every runtime key so ngx-env rewrites each import.meta.env access.
 # Deployment values are supplied at container startup, never as build secrets.
-ENV NG_APP_API_URL=https://api.invalid/api/v1 \
+ENV NG_APP_ARCHIVE_ENABLED=false \
+    NG_APP_API_URL=https://api.invalid/api/v1 \
     NG_APP_GRAPHQL_URL=https://api.invalid/graphql/v1 \
     NG_APP_AUTHENTICATION_AUTHORITY=https://auth.invalid/realms/openfilz \
     NG_APP_AUTHENTICATION_CLIENT_ID=openfilz-web \
