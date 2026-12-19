@@ -1,4 +1,15 @@
 <p align="center">
+
+### Isolert arkiv-Web
+
+`compose.protocolflow.isolated.yaml` kjører samme arkiv-GUI på
+`protocolflow-web`, kun delt med Protokollflyts archive-gateway. Det krever
+CSP-kompatibelt `archive`-bygg fra #45. Behold eksisterende Dokploy-app; ingen
+public domain/host-port skal legges på denne tjenesten.
+
+Følg [Protokollflyts migreringsveiledning](https://github.com/datamann/protocolflow/blob/development/deploy/dokploy-openfile/ISOLATION.md)
+for koordinert omkobling. Vanlig compose.protocolflow.yaml beholdes.
+
   <img src="src/assets/images/logos/openfilz-theme-standard.svg" alt="OpenFilz Logo" width="120" />
 </p>
 
