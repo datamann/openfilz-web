@@ -18,7 +18,8 @@ ENV NG_APP_ARCHIVE_ENABLED=false \
     NG_APP_ROLE_TOKEN_LOOKUP=REALM_ACCESS \
     NG_APP_ROOT_GROUP=OPENFILZ \
     NG_APP_STORAGE_MINIO_VERSIONING_ENABLED=false
-RUN npm run build -- --configuration production
+ARG BUILD_CONFIGURATION=production
+RUN npm run build -- --configuration "$BUILD_CONFIGURATION"
 
 FROM nginx/nginx-unprivileged:1.30-alpine AS runtime
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf

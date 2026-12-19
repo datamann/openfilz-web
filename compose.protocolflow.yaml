@@ -4,6 +4,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.dokploy
+      args:
+        BUILD_CONFIGURATION: archive
     restart: unless-stopped
     expose:
     - '8080'

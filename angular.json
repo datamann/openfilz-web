@@ -35,6 +35,28 @@
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false
+            },
+            "archive": {
+              "aot": true,
+              "extractLicenses": true,
+              "namedChunks": false,
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              },
+              "outputHashing": "all",
+              "sourceMap": false,
+              "index": {
+                "input": "src/index.archive.html",
+                "output": "index.html"
+              },
+              "styles": [
+                "src/assets/styles/archive.css"
+              ]
             }
           },
           "options": {

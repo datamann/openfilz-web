@@ -198,3 +198,11 @@ OpenFilz Web is dual-licensed:
 ## Deploy to Dokploy
 
 Use [the Dokploy Compose setup](deploy/dokploy/README.md) to build this frontend from Git and connect it to an existing OpenFilz API and Keycloak realm.
+
+### Arkivbygg med streng CSP
+
+`compose.protocolflow.yaml` velger `BUILD_CONFIGURATION=archive` i
+`Dockerfile.dokploy`. Arkivet bruker egen index og systemfonter, uten CDN-kall,
+inline JavaScript eller Angular-generert CSS-onload-handler. Standardbygget
+`production` beholder klassisk OpenFile-oppsett. Arkivets offentlige gateway i
+Protokollflyt setter CSP og øvrige sikkerhetsheadere.
