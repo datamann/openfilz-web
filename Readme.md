@@ -1,4 +1,15 @@
 <p align="center">
+
+### Isolert arkiv-Web
+
+`compose.protocolflow.isolated.yaml` kjører samme arkiv-GUI på
+`protocolflow-web`, kun delt med Protokollflyts archive-gateway. Det krever
+CSP-kompatibelt `archive`-bygg fra #45. Behold eksisterende Dokploy-app; ingen
+public domain/host-port skal legges på denne tjenesten.
+
+Følg [Protokollflyts migreringsveiledning](https://github.com/datamann/protocolflow/blob/development/deploy/dokploy-openfile/ISOLATION.md)
+for koordinert omkobling. Vanlig compose.protocolflow.yaml beholdes.
+
   <img src="src/assets/images/logos/openfilz-theme-standard.svg" alt="OpenFilz Logo" width="120" />
 </p>
 
@@ -198,13 +209,3 @@ OpenFilz Web is dual-licensed:
 ## Deploy to Dokploy
 
 Use [the Dokploy Compose setup](deploy/dokploy/README.md) to build this frontend from Git and connect it to an existing OpenFilz API and Keycloak realm.
-
-### Isolert arkiv-Web
-
-`compose.protocolflow.isolated.yaml` kjører samme arkiv-GUI på
-`protocolflow-web`, kun delt med Protokollflyts archive-gateway. Det krever
-CSP-kompatibelt `archive`-bygg fra #45. Behold eksisterende Dokploy-app; ingen
-public domain/host-port skal legges på denne tjenesten.
-
-Følg [Protokollflyts migreringsveiledning](https://github.com/datamann/protocolflow/blob/development/deploy/dokploy-openfile/ISOLATION.md)
-for koordinert omkobling. Vanlig compose.protocolflow.yaml beholdes.
